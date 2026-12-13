@@ -2,7 +2,7 @@
   "version": 1,
   "managedBy": "webdock-ai",
   "framework": null,
-  "workDir": "Astro",
+  "workDir": ".",
   "toolchains": {
     "node": {
       "packageManager": "npm",
@@ -11,8 +11,14 @@
   },
   "install": [
     {
+      "id": "npm-ci",
+      "description": "Instalación exacta (npm ci)",
+      "command": "npm ci",
+      "env": {}
+    },
+    {
       "id": "npm-install",
-      "description": "Instalación (sin lockfile)",
+      "description": "Instalación sin congelar el lockfile",
       "command": "npm install --no-audit --no-fund",
       "env": {}
     },
@@ -40,7 +46,7 @@
     }
   ],
   "outputCandidates": [
-    "Astro/dist"
+    "dist"
   ],
   "env": {
     "DO_NOT_TRACK": "1",
