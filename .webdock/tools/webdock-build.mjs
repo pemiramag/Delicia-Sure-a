@@ -144,7 +144,7 @@ var require_util = __commonJS({
     exports.getElementAtPath = getElementAtPath;
     exports.promiseAllObject = promiseAllObject;
     exports.randomString = randomString;
-    exports.esc = esc;
+    exports.esc = esc2;
     exports.slugify = slugify;
     exports.isObject = isObject;
     exports.isPlainObject = isPlainObject;
@@ -347,10 +347,10 @@ var require_util = __commonJS({
     function cloneDef(schema) {
       return mergeDefs(schema._zod.def);
     }
-    function getElementAtPath(obj, path4) {
-      if (!path4)
+    function getElementAtPath(obj, path7) {
+      if (!path7)
         return obj;
-      return path4.reduce((acc, key) => acc?.[key], obj);
+      return path7.reduce((acc, key) => acc?.[key], obj);
     }
     function promiseAllObject(promisesObj) {
       const keys = Object.keys(promisesObj);
@@ -371,7 +371,7 @@ var require_util = __commonJS({
       }
       return str;
     }
-    function esc(str) {
+    function esc2(str) {
       return JSON.stringify(str);
     }
     function slugify(input) {
@@ -691,11 +691,11 @@ var require_util = __commonJS({
       }
       return false;
     }
-    function prefixIssues(path4, issues) {
+    function prefixIssues(path7, issues) {
       return issues.map((iss) => {
         var _a;
         (_a = iss).path ?? (_a.path = []);
-        iss.path.unshift(path4);
+        iss.path.unshift(path7);
         return iss;
       });
     }
@@ -1241,16 +1241,16 @@ var require_errors = __commonJS({
     }
     function formatError(error, mapper = (issue) => issue.message) {
       const fieldErrors = { _errors: [] };
-      const processError = (error2, path4 = []) => {
+      const processError = (error2, path7 = []) => {
         for (const issue of error2.issues) {
           if (issue.code === "invalid_union" && issue.errors.length) {
-            issue.errors.map((issues) => processError({ issues }, [...path4, ...issue.path]));
+            issue.errors.map((issues) => processError({ issues }, [...path7, ...issue.path]));
           } else if (issue.code === "invalid_key") {
-            processError({ issues: issue.issues }, [...path4, ...issue.path]);
+            processError({ issues: issue.issues }, [...path7, ...issue.path]);
           } else if (issue.code === "invalid_element") {
-            processError({ issues: issue.issues }, [...path4, ...issue.path]);
+            processError({ issues: issue.issues }, [...path7, ...issue.path]);
           } else {
-            const fullpath = [...path4, ...issue.path];
+            const fullpath = [...path7, ...issue.path];
             if (fullpath.length === 0) {
               fieldErrors._errors.push(mapper(issue));
             } else {
@@ -1289,17 +1289,17 @@ var require_errors = __commonJS({
     }
     function treeifyError(error, mapper = (issue) => issue.message) {
       const result = { errors: [] };
-      const processError = (error2, path4 = []) => {
+      const processError = (error2, path7 = []) => {
         var _a;
         for (const issue of error2.issues) {
           if (issue.code === "invalid_union" && issue.errors.length) {
-            issue.errors.map((issues) => processError({ issues }, [...path4, ...issue.path]));
+            issue.errors.map((issues) => processError({ issues }, [...path7, ...issue.path]));
           } else if (issue.code === "invalid_key") {
-            processError({ issues: issue.issues }, [...path4, ...issue.path]);
+            processError({ issues: issue.issues }, [...path7, ...issue.path]);
           } else if (issue.code === "invalid_element") {
-            processError({ issues: issue.issues }, [...path4, ...issue.path]);
+            processError({ issues: issue.issues }, [...path7, ...issue.path]);
           } else {
-            const fullpath = [...path4, ...issue.path];
+            const fullpath = [...path7, ...issue.path];
             if (fullpath.length === 0) {
               result.errors.push(mapper(issue));
               continue;
@@ -1338,8 +1338,8 @@ var require_errors = __commonJS({
     }
     function toDotPath(_path) {
       const segs = [];
-      const path4 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-      for (const seg of path4) {
+      const path7 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+      for (const seg of path7) {
         if (typeof seg === "number")
           segs.push(`[${seg}]`);
         else if (typeof seg === "symbol")
@@ -22072,13 +22072,13 @@ var require_from_json_schema = __commonJS({
       if (!ref.startsWith("#")) {
         throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
       }
-      const path4 = ref.slice(1).split("/").filter(Boolean);
-      if (path4.length === 0) {
+      const path7 = ref.slice(1).split("/").filter(Boolean);
+      if (path7.length === 0) {
         return ctx.rootSchema;
       }
       const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-      if (path4[0] === defsKey) {
-        const key = path4[1] === void 0 ? void 0 : decodeJSONPointerSegment(path4[1]);
+      if (path7[0] === defsKey) {
+        const key = path7[1] === void 0 ? void 0 : decodeJSONPointerSegment(path7[1]);
         if (!key || !ctx.defs[key]) {
           throw new Error(`Reference not found: ${ref}`);
         }
@@ -23423,6 +23423,10 @@ var require_errors3 = __commonJS({
       E_PATH_ESCAPE: 30,
       E_OUT_NOT_EMPTY: 31,
       E_CONFLICTS: 40,
+      E_ASSETS_MISSING: 41,
+      E_BUILD_INSTALL: 50,
+      E_BUILD_FAILED: 51,
+      E_PLAN_INVALID: 52,
       E_USAGE: 64,
       E_INTERNAL: 99
     };
@@ -23615,12 +23619,47 @@ var require_fingerprint = __commonJS({
   }
 });
 
+// ../contracts/dist/pipeline/quality.js
+var require_quality = __commonJS({
+  "../contracts/dist/pipeline/quality.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.QualityConfigSchema = exports.QualityReportSchema = exports.QualityFindingSchema = exports.QualityCategorySchema = exports.QUALITY_CATEGORIES = void 0;
+    var zod_1 = require_zod();
+    exports.QUALITY_CATEGORIES = ["mobile", "accessibility", "seo", "links", "speed"];
+    exports.QualityCategorySchema = zod_1.z.enum(exports.QUALITY_CATEGORIES);
+    exports.QualityFindingSchema = zod_1.z.strictObject({
+      rule: zod_1.z.string().max(60),
+      category: exports.QualityCategorySchema,
+      severity: zod_1.z.enum(["error", "warning"]),
+      page: zod_1.z.string().max(400),
+      message: zod_1.z.string().max(300)
+    });
+    exports.QualityReportSchema = zod_1.z.strictObject({
+      version: zod_1.z.literal(1),
+      /** 0-100, promedio ponderado de las categorías. */
+      score: zod_1.z.number().int().min(0).max(100),
+      categories: zod_1.z.record(exports.QualityCategorySchema, zod_1.z.strictObject({ score: zod_1.z.number().int().min(0).max(100), errors: zod_1.z.number().int(), warnings: zod_1.z.number().int() })),
+      pages: zod_1.z.number().int(),
+      /** Solo los primeros hallazgos (el total está en `categories`). */
+      findings: zod_1.z.array(exports.QualityFindingSchema).max(200),
+      truncated: zod_1.z.boolean(),
+      llmsTxt: zod_1.z.boolean()
+    });
+    exports.QualityConfigSchema = zod_1.z.strictObject({
+      /** Genera `llms.txt` (índice del sitio para agentes) si el sitio no trae uno. */
+      llmsTxt: zod_1.z.boolean().default(false)
+    });
+  }
+});
+
 // ../contracts/dist/pipeline/config.js
 var require_config = __commonJS({
   "../contracts/dist/pipeline/config.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.PipelineConfigSchema = exports.PipelineLimitsSchema = exports.ToolRefSchema = void 0;
+    var quality_js_1 = require_quality();
     var zod_1 = require_zod();
     var common_js_1 = require_common();
     exports.ToolRefSchema = zod_1.z.strictObject({
@@ -23646,16 +23685,132 @@ var require_config = __commonJS({
         installCommand: zod_1.z.string().max(500).optional(),
         command: zod_1.z.string().max(500).optional(),
         /** Nombres (no valores) de variables de build; se advierte si parecen secretos públicos. */
-        env: zod_1.z.array(zod_1.z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/)).max(100).default([])
+        env: zod_1.z.array(zod_1.z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/)).max(100).default([]),
+        /**
+         * Prefijo de ruta con el que se construyó el sitio (p. ej. `/MiRepo/` de GitHub Pages). Si se omite, se
+         * detecta solo. Se quita en la copia del artefacto cuando el archivo referenciado existe sin el prefijo.
+         */
+        basePath: zod_1.z.string().max(200).regex(/^\/?[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*\/?$/, "prefijo de ruta no v\xE1lido").optional(),
+        /** `false` desactiva por completo la reescritura de prefijo. */
+        rebase: zod_1.z.boolean().default(true),
+        /** Qué hacer si faltan recursos críticos (CSS, scripts) en la salida: fallar, avisar o no comprobar. */
+        assetCheck: zod_1.z.enum(["error", "warn", "off"]).default("error")
       }).prefault({}),
       output: zod_1.z.strictObject({
         dir: common_js_1.RelativePathSchema.default("dist"),
         exclude: zod_1.z.array(zod_1.z.string().min(1).max(256)).max(200).default([])
       }).prefault({}),
       limits: exports.PipelineLimitsSchema.prefault({}),
+      quality: quality_js_1.QualityConfigSchema.optional(),
       attestation: zod_1.z.boolean().default(false),
       tool: exports.ToolRefSchema.optional()
     });
+  }
+});
+
+// ../contracts/dist/pipeline/plan.js
+var require_plan = __commonJS({
+  "../contracts/dist/pipeline/plan.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.BuildSummarySchema = exports.BuildReportSchema = exports.BuildOverlayResultSchema = exports.BuildAttemptSchema = exports.BuildPlanSchema = exports.OverlayIdSchema = exports.OVERLAY_IDS = exports.BuildToolchainsSchema = exports.PackageManagerSchema = exports.BuildStrategySchema = void 0;
+    exports.summarizeBuildReport = summarizeBuildReport2;
+    var zod_1 = require_zod();
+    var common_js_1 = require_common();
+    var CommandSchema = zod_1.z.string().min(1).max(1e3);
+    var EnvNameSchema = zod_1.z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/).max(80);
+    var EnvSchema = zod_1.z.record(EnvNameSchema, zod_1.z.string().max(500)).default({});
+    var VersionSchema = zod_1.z.string().regex(/^[0-9A-Za-z.*/ <>=^~|-]+$/, "versi\xF3n no v\xE1lida").max(60);
+    exports.BuildStrategySchema = zod_1.z.strictObject({
+      id: zod_1.z.string().regex(/^[a-z0-9][a-z0-9-]*$/).max(60),
+      description: zod_1.z.string().max(200),
+      command: CommandSchema,
+      env: EnvSchema
+    });
+    exports.PackageManagerSchema = zod_1.z.enum(["npm", "pnpm", "yarn", "bun"]);
+    exports.BuildToolchainsSchema = zod_1.z.strictObject({
+      node: zod_1.z.strictObject({
+        version: VersionSchema.optional(),
+        /** Archivo con la versión (`.nvmrc`, `.node-version`, `.tool-versions`), relativo a la raíz del repositorio. */
+        versionFile: common_js_1.RelativePathSchema.max(200).optional(),
+        packageManager: exports.PackageManagerSchema.default("npm"),
+        /** `corepack enable` antes de instalar (pnpm y yarn modernos). */
+        corepack: zod_1.z.boolean().default(false)
+      }).optional(),
+      python: zod_1.z.strictObject({ version: VersionSchema.optional() }).optional(),
+      ruby: zod_1.z.strictObject({ version: VersionSchema.optional() }).optional(),
+      go: zod_1.z.strictObject({ version: VersionSchema.optional() }).optional()
+    });
+    exports.OVERLAY_IDS = ["next-static-export"];
+    exports.OverlayIdSchema = zod_1.z.enum(exports.OVERLAY_IDS);
+    exports.BuildPlanSchema = zod_1.z.strictObject({
+      version: zod_1.z.literal(1),
+      managedBy: zod_1.z.literal("webdock-ai").optional(),
+      /** Herramienta reconocida (`next`, `hugo`, `mkdocs`...). Solo informativo. */
+      framework: zod_1.z.string().max(40).nullable().default(null),
+      /** Directorio de trabajo de las estrategias, relativo a la raíz del repositorio. */
+      workDir: common_js_1.RelativePathSchema.default("."),
+      toolchains: exports.BuildToolchainsSchema.prefault({}),
+      install: zod_1.z.array(exports.BuildStrategySchema).max(4).default([]),
+      build: zod_1.z.array(exports.BuildStrategySchema).max(4).default([]),
+      /** Carpetas de salida candidatas (relativas a la raíz del repositorio); se toma la primera con archivos. */
+      outputCandidates: zod_1.z.array(common_js_1.RelativePathSchema).min(1).max(8).default(["dist"]),
+      /** Variables públicas, sin secretos, aplicadas a todas las estrategias. */
+      env: EnvSchema,
+      overlays: zod_1.z.array(zod_1.z.strictObject({ id: exports.OverlayIdSchema })).max(5).default([]),
+      limits: zod_1.z.strictObject({
+        /** Tiempo máximo de cada intento, en milisegundos. */
+        stepTimeoutMs: zod_1.z.number().int().positive().max(30 * 60 * 1e3).default(15 * 60 * 1e3)
+      }).prefault({})
+    });
+    exports.BuildAttemptSchema = zod_1.z.strictObject({
+      phase: zod_1.z.enum(["install", "build"]),
+      id: zod_1.z.string(),
+      ok: zod_1.z.boolean(),
+      exitCode: zod_1.z.number().int().nullable(),
+      timedOut: zod_1.z.boolean().default(false),
+      durationMs: zod_1.z.number().nonnegative(),
+      /** Últimas líneas de salida (solo en el informe completo, nunca en el manifiesto). */
+      tail: zod_1.z.string().max(6e3).default("")
+    });
+    exports.BuildOverlayResultSchema = zod_1.z.strictObject({
+      id: zod_1.z.string(),
+      applied: zod_1.z.boolean(),
+      detail: zod_1.z.string().max(400)
+    });
+    exports.BuildReportSchema = zod_1.z.strictObject({
+      version: zod_1.z.literal(1),
+      framework: zod_1.z.string().nullable(),
+      durationMs: zod_1.z.number().nonnegative(),
+      attempts: zod_1.z.array(exports.BuildAttemptSchema),
+      overlays: zod_1.z.array(exports.BuildOverlayResultSchema),
+      outputDir: zod_1.z.string().nullable(),
+      outputCandidates: zod_1.z.array(zod_1.z.string()),
+      /** `legacy` si se construyó con config.json por no existir plan. */
+      source: zod_1.z.enum(["plan", "legacy"]).default("plan")
+    });
+    exports.BuildSummarySchema = zod_1.z.strictObject({
+      framework: zod_1.z.string().nullable(),
+      source: zod_1.z.enum(["plan", "legacy"]),
+      attempts: zod_1.z.array(zod_1.z.strictObject({
+        phase: zod_1.z.enum(["install", "build"]),
+        id: zod_1.z.string(),
+        ok: zod_1.z.boolean(),
+        exitCode: zod_1.z.number().int().nullable(),
+        durationMs: zod_1.z.number().nonnegative()
+      })),
+      overlays: zod_1.z.array(zod_1.z.strictObject({ id: zod_1.z.string(), applied: zod_1.z.boolean() })),
+      outputDir: zod_1.z.string().nullable()
+    });
+    function summarizeBuildReport2(r) {
+      return {
+        framework: r.framework,
+        source: r.source,
+        attempts: r.attempts.map(({ phase, id, ok, exitCode, durationMs }) => ({ phase, id, ok, exitCode, durationMs })),
+        overlays: r.overlays.map(({ id, applied }) => ({ id, applied })),
+        outputDir: r.outputDir
+      };
+    }
   }
 });
 
@@ -23682,7 +23837,12 @@ var require_overrides = __commonJS({
     var TextOverrideSchema = zod_1.z.strictObject({
       ...base,
       kind: zod_1.z.literal("text"),
-      text: zod_1.z.string().max(2e4)
+      text: zod_1.z.string().max(2e4),
+      /**
+       * Contenido mixto: reemplaza SOLO los nodos de texto directos del elemento (en orden); el marcado interno
+       * (enlaces, énfasis, iconos) no se toca. `text` es informativo (los segmentos unidos).
+       */
+      segments: zod_1.z.array(zod_1.z.string().max(2e4)).min(1).max(40).optional()
     });
     var ImageOverrideSchema = zod_1.z.strictObject({
       ...base,
@@ -23842,12 +24002,24 @@ var require_manifest = __commonJS({
   "../contracts/dist/pipeline/manifest.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.SiteManifestSchema = exports.ManifestWarningSchema = exports.ConflictSchema = exports.ConflictReasonSchema = exports.ManifestComponentSchema = exports.ManifestPageSchema = exports.ManifestElementSchema = exports.ElementClassificationSchema = exports.ElementKindSchema = void 0;
+    exports.SiteManifestSchema = exports.IntegrityReportSchema = exports.MissingAssetSchema = exports.RebaseReportSchema = exports.ManifestWarningSchema = exports.ConflictSchema = exports.ConflictReasonSchema = exports.ManifestComponentSchema = exports.ManifestPageSchema = exports.ManifestElementSchema = exports.ReuseSchema = exports.EditHintSchema = exports.ElementClassificationSchema = exports.ElementKindSchema = void 0;
     var zod_1 = require_zod();
+    var plan_js_1 = require_plan();
+    var quality_js_1 = require_quality();
     var common_js_1 = require_common();
     var fingerprint_js_1 = require_fingerprint();
     exports.ElementKindSchema = zod_1.z.enum(["text", "image", "link", "style"]);
     exports.ElementClassificationSchema = zod_1.z.enum(["static", "dynamic", "interactive"]);
+    exports.EditHintSchema = zod_1.z.strictObject({
+      why: zod_1.z.enum(["mixed-content", "container", "no-text"]),
+      /** Ids de descendientes editables (texto/imagen/enlace), máx. 8. */
+      via: zod_1.z.array(zod_1.z.string()).max(8)
+    });
+    exports.ReuseSchema = zod_1.z.strictObject({
+      kind: zod_1.z.enum(["cross-page", "page-repeat"]),
+      pages: zod_1.z.number().int().positive(),
+      occurrences: zod_1.z.number().int().positive()
+    });
     exports.ManifestElementSchema = zod_1.z.strictObject({
       id: zod_1.z.string(),
       tag: zod_1.z.string(),
@@ -23861,6 +24033,10 @@ var require_manifest = __commonJS({
       width: zod_1.z.number().optional(),
       height: zod_1.z.number().optional(),
       component: fingerprint_js_1.ComponentRefSchema.optional(),
+      /** Textos propios (nodos de texto directos) de un elemento con contenido mixto: editables sin tocar el marcado interno. */
+      segments: zod_1.z.array(zod_1.z.string().max(500)).max(40).optional(),
+      editHint: exports.EditHintSchema.optional(),
+      reuse: exports.ReuseSchema.optional(),
       fingerprint: fingerprint_js_1.ElementFingerprintSchema,
       /**
        * Huella del elemento tal como está en el HTML SERVIDO (ya con los ajustes publicados). Difiere de
@@ -23877,6 +24053,8 @@ var require_manifest = __commonJS({
       parseErrors: zod_1.z.number().int().nonnegative(),
       elementCount: zod_1.z.number().int().nonnegative(),
       truncated: zod_1.z.boolean(),
+      /** Página pintada por JavaScript en el navegador (SPA): sus ajustes se aplican en vivo (ver live-apply). */
+      live: zod_1.z.boolean().optional(),
       elements: zod_1.z.array(exports.ManifestElementSchema)
     });
     exports.ManifestComponentSchema = zod_1.z.strictObject({
@@ -23918,6 +24096,27 @@ var require_manifest = __commonJS({
       message: zod_1.z.string(),
       path: zod_1.z.string().optional()
     });
+    exports.RebaseReportSchema = zod_1.z.strictObject({
+      /** Prefijo quitado (`/MiRepo/`) o null si no hubo. */
+      prefix: zod_1.z.string().nullable(),
+      source: zod_1.z.enum(["config", "auto", "none", "off"]),
+      rewritten: zod_1.z.number().int().nonnegative(),
+      unresolved: zod_1.z.number().int().nonnegative(),
+      files: zod_1.z.number().int().nonnegative()
+    });
+    exports.MissingAssetSchema = zod_1.z.strictObject({
+      page: zod_1.z.string(),
+      ref: zod_1.z.string(),
+      kind: zod_1.z.enum(["stylesheet", "script", "module", "image", "font", "media", "other"]),
+      critical: zod_1.z.boolean()
+    });
+    exports.IntegrityReportSchema = zod_1.z.strictObject({
+      mode: zod_1.z.enum(["error", "warn", "off"]),
+      checked: zod_1.z.number().int().nonnegative(),
+      missing: zod_1.z.array(exports.MissingAssetSchema),
+      criticalMissing: zod_1.z.number().int().nonnegative(),
+      truncated: zod_1.z.boolean()
+    });
     exports.SiteManifestSchema = zod_1.z.strictObject({
       version: zod_1.z.literal(1),
       tool: zod_1.z.strictObject({ name: zod_1.z.literal("webdock-build"), version: common_js_1.SemverSchema, sha256: common_js_1.Sha256Schema.nullable() }),
@@ -23936,6 +24135,10 @@ var require_manifest = __commonJS({
       conflicts: zod_1.z.array(exports.ConflictSchema),
       excluded: zod_1.z.array(zod_1.z.strictObject({ path: zod_1.z.string(), reason: zod_1.z.string() })),
       warnings: zod_1.z.array(exports.ManifestWarningSchema),
+      rebase: exports.RebaseReportSchema.optional(),
+      integrity: exports.IntegrityReportSchema.optional(),
+      build: plan_js_1.BuildSummarySchema.optional(),
+      quality: quality_js_1.QualityReportSchema.optional(),
       stats: zod_1.z.strictObject({
         files: zod_1.z.number().int().nonnegative(),
         totalBytes: zod_1.z.number().int().nonnegative(),
@@ -24050,10 +24253,12 @@ var require_pipeline = __commonJS({
     __exportStar(require_env(), exports);
     __exportStar(require_fingerprint(), exports);
     __exportStar(require_config(), exports);
+    __exportStar(require_plan(), exports);
     __exportStar(require_overrides(), exports);
     __exportStar(require_seo(), exports);
     __exportStar(require_snippets(), exports);
     __exportStar(require_provenance(), exports);
+    __exportStar(require_quality(), exports);
     __exportStar(require_manifest(), exports);
     __exportStar(require_match(), exports);
   }
@@ -24273,8 +24478,8 @@ var require_sha256 = __commonJS({
       }
       return Array.from(h, (x) => x.toString(16).padStart(8, "0")).join("");
     }
-    var hash162 = (data) => sha256Hex2(data).slice(0, 16);
-    exports.hash16 = hash162;
+    var hash163 = (data) => sha256Hex2(data).slice(0, 16);
+    exports.hash16 = hash163;
   }
 });
 
@@ -24307,7 +24512,7 @@ var require_fingerprint_core = __commonJS({
     exports.SKIP_CHILDREN = /* @__PURE__ */ new Set(["script", "style", "noscript", "template", "svg", "math", "iframe", "object", "canvas", "textarea", "select"]);
     exports.IGNORED_TAGS = /* @__PURE__ */ new Set(["script", "style", "noscript", "template", "link", "meta", "base", "br", "wbr"]);
     exports.LANDMARK_TAGS = /* @__PURE__ */ new Set(["header", "nav", "main", "section", "article", "aside", "footer", "form", "dialog"]);
-    exports.HASHED_CLASS = /^(?:astro-[a-z0-9]{6,}|css-[a-z0-9]+|_[A-Za-z0-9]{5,}|svelte-[a-z0-9]+|sc-[A-Za-z]+|[a-z]+_[a-z0-9]+__[A-Za-z0-9_-]{5,})$/;
+    exports.HASHED_CLASS = /^(?:astro-[a-z0-9]{6,}|ng-(?:tns-[a-z0-9-]+|star-inserted|trigger[a-z0-9-]*|animating|enter|leave|untouched|touched|pristine|dirty|valid|invalid|pending|hydrated)|css-[a-z0-9]+|_[A-Za-z0-9]{5,}|svelte-[a-z0-9]+|sc-[A-Za-z]+|[a-z]+_[a-z0-9]+__[A-Za-z0-9_-]{5,})$/;
     function normalizeText2(s) {
       return s.replace(/\s+/g, " ").trim().normalize("NFC");
     }
@@ -24485,6 +24690,8 @@ var require_protocol = __commonJS({
     exports.PreviewItemSchema = zod_1.z.strictObject({
       elementId: ElementIdSchema,
       text: zod_1.z.string().max(2e4).optional(),
+      /** Contenido mixto: textos propios, en orden (ver Override.segments). */
+      segments: zod_1.z.array(zod_1.z.string().max(2e4)).max(40).optional(),
       src: common_js_1.SafeUrlSchema.optional(),
       /**
        * Solo vista previa: imagen de la biblioteca aún no publicada (el preview no la tiene todavía), como data URL
@@ -24507,6 +24714,8 @@ var require_protocol = __commonJS({
     });
     exports.PanelMessageSchema = zod_1.z.discriminatedUnion("type", [
       zod_1.z.strictObject({ ...envelope, type: zod_1.z.literal("ping") }),
+      /** Pide los elementos editables del DOM ya renderizado (páginas pintadas por JavaScript, p. ej. Angular). */
+      zod_1.z.strictObject({ ...envelope, type: zod_1.z.literal("discover"), page: common_js_1.PagePathSchema }),
       zod_1.z.strictObject({
         ...envelope,
         type: zod_1.z.literal("init"),
@@ -24547,6 +24756,12 @@ var require_protocol = __commonJS({
         title: zod_1.z.string().max(500).optional()
       }),
       zod_1.z.strictObject({ ...envelope, type: zod_1.z.literal("pong") }),
+      zod_1.z.strictObject({
+        ...envelope,
+        type: zod_1.z.literal("discovered"),
+        page: common_js_1.PagePathSchema,
+        elements: zod_1.z.array(manifest_js_1.ManifestElementSchema).max(exports.MAX_ELEMENTS_PER_PAGE)
+      }),
       /** Resultado de asociar los elementos del manifiesto con el DOM tras `init`. */
       zod_1.z.strictObject({
         ...envelope,
@@ -24691,9 +24906,9 @@ var require_dist = __commonJS({
 import { realpathSync as realpathSync2 } from "node:fs";
 
 // src/cli.ts
-var import_contracts6 = __toESM(require_dist());
-import { readFileSync as readFileSync2 } from "node:fs";
-import path3 from "node:path";
+var import_contracts8 = __toESM(require_dist());
+import { readFileSync as readFileSync4 } from "node:fs";
+import path6 from "node:path";
 
 // src/errors.ts
 var import_contracts = __toESM(require_dist());
@@ -24709,9 +24924,9 @@ var PipelineError = class extends Error {
 };
 
 // src/pipeline.ts
-var import_contracts5 = __toESM(require_dist());
+var import_contracts6 = __toESM(require_dist());
 import { existsSync, mkdirSync, readFileSync, readdirSync as readdirSync2, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
-import path2 from "node:path";
+import path3 from "node:path";
 
 // ../../node_modules/parse5/dist/common/unicode.js
 var UNDEFINED_CODE_POINTS = /* @__PURE__ */ new Set([
@@ -29361,7 +29576,7 @@ var defaultTreeAdapter = {
     }
   },
   adoptAttributes(recipient, attrs) {
-    const recipientAttrsMap = new Set(recipient.attrs.map((attr) => attr.name));
+    const recipientAttrsMap = new Set(recipient.attrs.map((attr2) => attr2.name));
     for (let j = 0; j < attrs.length; j++) {
       if (!recipientAttrsMap.has(attrs[j].name)) {
         recipient.attrs.push(attrs[j]);
@@ -29603,7 +29818,7 @@ var SVG_ATTRS_ADJUSTMENT_MAP = new Map([
   "xChannelSelector",
   "yChannelSelector",
   "zoomAndPan"
-].map((attr) => [attr.toLowerCase(), attr]));
+].map((attr2) => [attr2.toLowerCase(), attr2]));
 var XML_ATTRS_ADJUSTMENT_MAP = /* @__PURE__ */ new Map([
   ["xlink:actuate", { prefix: "xlink", name: "actuate", namespace: NS.XLINK }],
   ["xlink:arcrole", { prefix: "xlink", name: "arcrole", namespace: NS.XLINK }],
@@ -32932,6 +33147,59 @@ function mergeSignals(list) {
   };
 }
 
+// src/editability.ts
+function detectStack(html) {
+  const h = html.slice(0, 4e5);
+  const gen = /<meta[^>]+name=["']generator["'][^>]+content=["']([^"']+)["']/i.exec(h)?.[1]?.toLowerCase() ?? "";
+  if (/wordpress/.test(gen) || /\/wp-content\/|\/wp-includes\//.test(h)) return "wordpress";
+  if (/astro/.test(gen) || /<astro-island|\/_astro\//.test(h)) return "astro";
+  if (/id=["']__next["']|\/_next\/static\//.test(h)) return "next";
+  if (/id=["']__nuxt["']|\/_nuxt\//.test(h)) return "nuxt";
+  if (/data-server-rendered|data-v-[0-9a-f]{6,}/.test(h)) return "vue";
+  if (/<app-root|ng-version=/.test(h)) return "angular";
+  if (/data-svelte-h|class="[^"]*\bsvelte-[a-z0-9]+/.test(h)) return "svelte";
+  if (/data-reactroot|id=["']root["']/.test(h)) return "react";
+  if (/gatsby-image-wrapper|id=["']___gatsby["']/.test(h)) return "gatsby";
+  if (gen) return gen.split(/[\s/]/)[0];
+  return "html";
+}
+var MAX_VIA = 8;
+function collectEditable(el, out) {
+  for (const c of el.children) {
+    if (out.length >= MAX_VIA) return;
+    if (c.classification === "static" && c.kinds.some((k) => k === "text" || k === "image" || k === "link")) {
+      out.push(c.id);
+      continue;
+    }
+    collectEditable(c, out);
+  }
+}
+function annotateEditability(a) {
+  for (const el of a.elements) {
+    if (el.tag === "body" || el.classification !== "static" || el.kinds.includes("text")) continue;
+    const via = [];
+    collectEditable(el, via);
+    if (via.length === 0) continue;
+    const why = el.textNodes > 0 && el.children.length > 0 ? "mixed-content" : el.text ? "container" : "no-text";
+    el.editHint = { why, via };
+  }
+}
+function needsLive(a) {
+  if (isCsrEmpty(a)) return true;
+  const frameworkRoot = /^(?:root|app|__next|__nuxt|___gatsby)$/i;
+  if (a.elements.some((e) => e.depth <= 3 && e.isEmpty && e.children.length === 0 && (e.tag === "app-root" || e.tag === "div" && frameworkRoot.test(e.attrs.id ?? "")))) return true;
+  const rootish = /^(?:root|app|__next|__nuxt|app-root)$/i;
+  const dyn = a.elements.filter((e) => e.classification === "dynamic" && e.isEmpty && e.depth <= 4 && /contenedor vac|un script escribe/.test(e.reason ?? ""));
+  if (dyn.some((e) => rootish.test(e.attrs.id ?? "") || e.tag.includes("-"))) return true;
+  const staticText = a.elements.filter((e) => e.classification === "static" && e.isTextLeaf).reduce((n, e) => n + e.text.length, 0);
+  return staticText < 80 && dyn.some((e) => /^(?:div|section|main|article)$/.test(e.tag));
+}
+function isCsrEmpty(a) {
+  const body = a.elements.filter((e) => e.tag !== "body");
+  if (body.some((e) => e.text || e.tag === "img")) return false;
+  return body.length <= 3 && (a.scripts.length > 0 || /<script[^>]+type=["']module["']/.test(a.src));
+}
+
 // src/util.ts
 import { createHash } from "node:crypto";
 function sha256Hex(data) {
@@ -33090,6 +33358,7 @@ function buildTree(node, parent, depth, state) {
     hasOtherNodes: false,
     isTextLeaf: false,
     isEmpty: true,
+    textSegs: [],
     depth
   };
   let raw = "";
@@ -33106,6 +33375,8 @@ function buildTree(node, parent, depth, state) {
       raw += child.value;
       if (child.value.trim().length > 0) {
         info.textNodes += 1;
+        const l = child.sourceCodeLocation;
+        if (l) info.textSegs.push({ start: l.startOffset, end: l.endOffset, value: child.value });
         info.isEmpty = false;
       }
     } else if (isElement(child)) {
@@ -33180,10 +33451,10 @@ function finish(root, a, signals) {
         cls = "interactive";
         reason = `isla/hidrataci\xF3n de framework (${info.tag})`;
       } else {
-        const attr = INTERACTIVE_ATTRS.find((k) => k in info.attrs);
-        if (attr) {
+        const attr2 = INTERACTIVE_ATTRS.find((k) => k in info.attrs);
+        if (attr2) {
           cls = "interactive";
-          reason = `atributo de framework (${attr})`;
+          reason = `atributo de framework (${attr2})`;
         }
       }
     }
@@ -33200,6 +33471,7 @@ function finish(root, a, signals) {
       if (styleable) kinds.push("style");
     }
     info.kinds = kinds;
+    info.segmentable = cls === "static" && !kinds.includes("text") && info.textSegs.length > 0 && info.textSegs.length === info.textNodes && info.children.length > 0 && info.textSegs.length <= 40;
     if (!component && (COMPONENT_TAGS.has(info.tag) || info.attrs.role && COMPONENT_ROLES.has(info.attrs.role))) {
       const sig = hash16(structuralSignature(info, { n: 3e3 }));
       component = { sig, path: [] };
@@ -33323,6 +33595,8 @@ function analyzePage(pagePath, buf, ctx = {}) {
       analysis.signals = mergeSignals(scriptSignals);
       finish(rootInfo, analysis, analysis.signals);
       flatten(rootInfo, analysis.elements);
+      analysis.stack = detectStack(src);
+      annotateEditability(analysis);
       if (state.depthExceeded) {
         analysis.reliable = false;
         analysis.unreliableReason = "anidaci\xF3n excesiva del DOM";
@@ -33334,6 +33608,172 @@ function analyzePage(pagePath, buf, ctx = {}) {
     analysis.unreliableReason = `error al analizar: ${error instanceof Error ? error.message : String(error)}`;
   }
   return analysis;
+}
+
+// src/reuse.ts
+var CANDIDATE_TAGS = /* @__PURE__ */ new Set(["section", "article", "div", "li", "aside", "form", "figure", "ul", "ol", "details", "blockquote", "table"]);
+function subtreeSize(el) {
+  let n = 1;
+  for (const c of el.children) n += subtreeSize(c);
+  return n;
+}
+function fragmentKey(el) {
+  return hash16(`${structuralSignature(el, { n: 3e3 })}${el.textHash}`);
+}
+function isCandidate(el) {
+  if (!CANDIDATE_TAGS.has(el.tag) || el.classification === "dynamic") return false;
+  if (!el.text && !el.children.some((c) => c.tag === "img")) return false;
+  return subtreeSize(el) >= 3;
+}
+function setSubtree(el, f) {
+  f(el);
+  for (const c of el.children) setSubtree(c, f);
+}
+function annotateReuse(pages) {
+  const seen = /* @__PURE__ */ new Map();
+  const scan = (a, el) => {
+    if (el.component) return;
+    if (isCandidate(el)) {
+      const k = fragmentKey(el);
+      const byPage = seen.get(k) ?? /* @__PURE__ */ new Map();
+      byPage.set(a.path, [...byPage.get(a.path) ?? [], el]);
+      seen.set(k, byPage);
+    }
+    for (const c of el.children) scan(a, c);
+  };
+  for (const a of pages.values()) if (a.reliable) for (const root of a.elements.slice(0, 1)) scan(a, root);
+  const claim = (a, el) => {
+    if (el.component) return;
+    if (isCandidate(el)) {
+      const k = fragmentKey(el);
+      const byPage = seen.get(k);
+      if (byPage && byPage.size >= 2) {
+        const n = byPage.get(a.path)?.length ?? 0;
+        const reuse = { kind: "cross-page", pages: byPage.size, occurrences: n };
+        if (n === 1) {
+          a.components.push({ signature: k, root: el, tag: el.tag });
+          const walk2 = (e, path7) => {
+            e.component = { signature: k, path: path7.join(".") };
+            e.reuse = reuse;
+            e.children.forEach((c, i) => walk2(c, [...path7, i]));
+          };
+          walk2(el, []);
+        } else {
+          setSubtree(el, (e) => e.reuse = reuse);
+        }
+        return;
+      }
+    }
+    for (const c of el.children) claim(a, c);
+  };
+  for (const a of pages.values()) if (a.reliable && a.elements[0]) claim(a, a.elements[0]);
+  const sigPages = /* @__PURE__ */ new Map();
+  for (const a of pages.values()) for (const c of a.components) sigPages.set(c.signature, (sigPages.get(c.signature) ?? /* @__PURE__ */ new Set()).add(a.path));
+  for (const a of pages.values()) {
+    for (const e of a.elements) {
+      if (e.component && !e.reuse) {
+        const n = sigPages.get(e.component.signature)?.size ?? 1;
+        if (n >= 2) e.reuse = { kind: "cross-page", pages: n, occurrences: 1 };
+      }
+    }
+  }
+  for (const a of pages.values()) {
+    for (const parent of a.elements) {
+      const groups = /* @__PURE__ */ new Map();
+      for (const c of parent.children) {
+        if (!CANDIDATE_TAGS.has(c.tag) || subtreeSize(c) < 3) continue;
+        const sig = structuralSignature(c, { n: 3e3 });
+        groups.set(sig, [...groups.get(sig) ?? [], c]);
+      }
+      for (const list of groups.values()) {
+        if (list.length < 2) continue;
+        for (const c of list) setSubtree(c, (e) => {
+          if (!e.reuse) e.reuse = { kind: "page-repeat", pages: 1, occurrences: list.length };
+        });
+      }
+    }
+  }
+}
+
+// src/live/plan.ts
+var import_contracts4 = __toESM(require_dist());
+
+// src/css.ts
+var import_contracts3 = __toESM(require_dist());
+var OVERRIDES_CSS_PATH = "/_webdock/overrides.css";
+function renderOverridesCss(rules) {
+  const lines = ["/* Generado por webdock-build. No editar a mano. */"];
+  for (const id of [...rules.keys()].sort()) {
+    const decls = rules.get(id);
+    const body = Object.keys(decls).sort().filter((p) => (0, import_contracts3.validateCssDeclaration)(p, decls[p]).ok).map((p) => `${p.toLowerCase()}:${(0, import_contracts3.normalizeCssValue)(decls[p])} !important`).join(";");
+    if (body) lines.push(`[data-wd="${id}"]{${body}}`);
+  }
+  return `${lines.join("\n")}
+`;
+}
+
+// src/live/applier-code.generated.ts
+var LIVE_APPLIER_CODE = '"use strict";(()=>{var I=new Uint32Array([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]),y=(t,e)=>t>>>e|t<<32-e;function z(t){let e=[];for(let n=0;n<t.length;n++){let r=t.charCodeAt(n);if(r>=55296&&r<=56319&&n+1<t.length){let s=t.charCodeAt(n+1);s>=56320&&s<=57343&&(r=65536+(r-55296<<10)+(s-56320),n++)}r>=55296&&r<=57343&&(r=65533),r<128?e.push(r):r<2048?e.push(192|r>>6,128|r&63):r<65536?e.push(224|r>>12,128|r>>6&63,128|r&63):e.push(240|r>>18,128|r>>12&63,128|r>>6&63,128|r&63)}return Uint8Array.from(e)}function k(t){let e=typeof t=="string"?z(t):t,n=e.length,r=new Uint8Array(n+9+63>>6<<6);r.set(e),r[n]=128;let s=new DataView(r.buffer);s.setUint32(r.length-8,Math.floor(n*8/4294967296)),s.setUint32(r.length-4,n*8>>>0);let i=new Uint32Array([1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225]),a=new Uint32Array(64);for(let o=0;o<r.length;o+=64){for(let c=0;c<16;c++)a[c]=s.getUint32(o+c*4);for(let c=16;c<64;c++){let u=y(a[c-15],7)^y(a[c-15],18)^a[c-15]>>>3,p=y(a[c-2],17)^y(a[c-2],19)^a[c-2]>>>10;a[c]=a[c-16]+u+a[c-7]+p>>>0}let[l,f,h,g,d,b,x,m]=[i[0],i[1],i[2],i[3],i[4],i[5],i[6],i[7]];for(let c=0;c<64;c++){let u=y(d,6)^y(d,11)^y(d,25),p=d&b^~d&x,N=m+u+p+I[c]+a[c]>>>0,_=y(l,2)^y(l,13)^y(l,22),F=l&f^l&h^f&h,L=_+F>>>0;m=x,x=b,b=d,d=g+N>>>0,g=h,h=f,f=l,l=N+L>>>0}i[0]=i[0]+l>>>0,i[1]=i[1]+f>>>0,i[2]=i[2]+h>>>0,i[3]=i[3]+g>>>0,i[4]=i[4]+d>>>0,i[5]=i[5]+b>>>0,i[6]=i[6]+x>>>0,i[7]=i[7]+m>>>0}return Array.from(i,o=>o.toString(16).padStart(8,"0")).join("")}var A=t=>k(t).slice(0,16);var M=400,H=4e3,O=new Set(["script","style","noscript","template","svg","math","iframe","object","canvas","textarea","select"]),U=new Set(["script","style","noscript","template","link","meta","base","br","wbr"]),D=new Set(["header","nav","main","section","article","aside","footer","form","dialog"]),T=/^(?:astro-[a-z0-9]{6,}|ng-(?:tns-[a-z0-9-]+|star-inserted|trigger[a-z0-9-]*|animating|enter|leave|untouched|touched|pristine|dirty|valid|invalid|pending|hydrated)|css-[a-z0-9]+|_[A-Za-z0-9]{5,}|svelte-[a-z0-9]+|sc-[A-Za-z]+|[a-z]+_[a-z0-9]+__[A-Za-z0-9_-]{5,})$/;function w(t){return t.replace(/\\s+/g," ").trim().normalize("NFC")}function j(t){return(t.split(/[?#]/)[0]??t).replace(/\\.[A-Za-z0-9_-]{8,10}(?=\\.[A-Za-z0-9]+$)/,"")}function C(t){let e={};for(let[n,r]of Object.entries(t))if(n==="id")e.id=r;else if(n==="class"){let s=r.split(/\\s+/).filter(i=>i&&!T.test(i)).sort();s.length&&(e.class=s.join(" "))}else n==="href"||n==="src"?e[n]=j(r):(n==="alt"||n==="name"||n==="type"||n==="rel"||n==="role"||n.startsWith("aria-"))&&(e[n]=r.slice(0,200));return e}function R(t,e){let n=e.id;if(n)return`${t}#${n}`;let r=(e.class??"").split(/\\s+/).filter(s=>s&&!T.test(s)).sort().slice(0,3);return r.length?`${t}.${r.join(".")}`:t}function V(t,e){let n=e.role;return!D.has(t)&&!n&&!e.id?null:`${t}${e.id?`#${e.id}`:""}${n?`[${n}]`:""}`}function W(t){let e=t.length>H?t.slice(0,H):t,n=w(e);return{clipped:e,text:n,textHash:A(n)}}function B(t,e,n,r,s){let i=R(e,n),a=0,o=0;for(let l of r)l.tag===e&&R(l.tag,l.attrs)===i&&(o+=1,l===s&&(a=o));return`${t?`${t}>`:""}${i}${o>1?`:nth-of-type(${a})`:""}`}function G(t){let e=t.attrs.role;return{page:t.page,landmarkPath:t.landmarkPath,tag:t.tag,...e?{role:e}:{},stableAttrs:C(t.attrs),textHash:t.textHash,neighbors:{prev:t.prev?A(`${t.prev.tag}|${t.prev.textHash}`):null,next:t.next?A(`${t.next.tag}|${t.next.textHash}`):null},cssPath:t.cssPath}}function Z(t,e,n){let r=V(e,n);return r?`${t}>${r}`:t}function v(t,e,n){let r=[],s=(o,l,f)=>{let h=l===null?"body":e.tagName(o),g={node:o,tag:h,attrs:e.attrs(o),parent:l,index:l?l.children.length:0,children:[],text:"",textHash:"",landmarkPath:"",cssPath:"",depth:f};if(r.push(g),O.has(e.tagName(o)))return g.textHash=A(""),{info:g,raw:""};let d="";for(let x of e.childNodes(o))if(x.type==="text")d+=x.value;else if(x.type==="element"){if(U.has(e.tagName(x.node))||f+1>M)continue;let m=s(x.node,g,f+1);g.children.push(m.info),d+=" "+m.raw}let b=W(d);return g.text=b.text,g.textHash=b.textHash,{info:g,raw:b.clipped}},i=s(t,null,0).info,a=(o,l,f)=>{o.landmarkPath=l,o.cssPath=B(f,o.tag,o.attrs,o.parent?.children??[],o.parent?o:null);let h=o.parent?.children??[];o.fingerprint=G({page:n,landmarkPath:l,tag:o.tag,attrs:o.attrs,textHash:o.textHash,cssPath:o.cssPath,prev:o.index>0?h[o.index-1]:void 0,next:h[o.index+1]});let g=Z(l,o.tag,o.attrs);for(let d of o.children)a(d,g,o.cssPath)};return a(i,"body",""),r}var X="e3b0c44298fc1c14",K={landmark:.15,attrs:.25,text:.3,neighborPrev:.075,neighborNext:.075,cssPath:.15},Q=.75,Y=.45,q=.1;function P(t,e){if(t===e)return 1;let n=t.split(">"),r=e.split(">"),s=0;for(;s<n.length&&s<r.length&&n[s]===r[s];)s+=1;return s/Math.max(n.length,r.length,1)}function J(t,e){let n={...t.stableAttrs,...t.role?{role:t.role}:{}},r={...e.stableAttrs,...e.role?{role:e.role}:{}};if(n.id&&r.id&&n.id!==r.id)return 0;let s=new Set([...Object.keys(n),...Object.keys(r)]);if(s.size===0)return 1;let i=0;for(let o of s)n[o]!==void 0&&n[o]===r[o]&&(i+=1);let a=i/s.size;return n.id&&n.id===r.id?Math.max(a,.9):a}function tt(t,e){if(t.tag!==e.tag)return 0;let n=K,r=t.textHash!==X,s=n.landmark*P(t.landmarkPath,e.landmarkPath)+n.attrs*J(t,e)+n.neighborPrev*(t.neighbors.prev===e.neighbors.prev?1:0)+n.neighborNext*(t.neighbors.next===e.neighbors.next?1:0)+n.cssPath*P(t.cssPath,e.cssPath),i=1-n.text;return r&&(s+=n.text*(t.textHash===e.textHash?1:0),i=1),Math.round(s/i*1e3)/1e3}function S(t,e){let n=e.filter(a=>a.tag===t.tag).map(a=>({e:a,score:tt(t,a.fingerprint)})).sort((a,o)=>o.score-a.score),r=n.slice(0,5).map(a=>({id:a.e.id,score:a.score})),s=n[0];if(!s||s.score<Y)return{status:"orphaned",score:s?.score??0,candidates:r};let i=n[1];return s.score>=Q&&(!i||i.score<=s.score-q)?{status:"bound",element:s.e,score:s.score,candidates:r}:{status:"ambiguous",score:s.score,candidates:r}}var et=/^(?:https?:\\/\\/|\\/(?!\\/)|\\.{0,2}\\/|#|mailto:|tel:|[a-z0-9_-][^:]*$)/i,$=t=>et.test(t.trim())&&!/^\\s*(?:javascript|data|vbscript):/i.test(t);function nt(t){return{tagName:e=>e.localName.toLowerCase(),attrs:e=>{let n={};for(let r of Array.from(e.attributes))r.name in n||(n[r.name]=r.value);if(n.class){let r=n.class.split(/\\s+/).filter(s=>s&&!t(s));r.length?n.class=r.join(" "):delete n.class}return n},childNodes:e=>{let n=[];for(let r of Array.from(e.childNodes))r.nodeType===3?n.push({type:"text",value:r.data}):r.nodeType===1?n.push({type:"element",node:r}):n.push({type:"other"});return n}}}function rt(t,e){t.children.length>0||t.textContent!==e&&(t.textContent=e)}function st(t,e){let n=Array.from(t.childNodes).filter(r=>r.nodeType===3&&(r.nodeValue??"").trim()!=="");n.length!==e.length||t.children.length===0||n.forEach((r,s)=>{let i=/^(\\s*)[\\s\\S]*?(\\s*)$/.exec(r.nodeValue??""),a=`${i?.[1]??""}${e[s].trim()}${i?.[2]??""}`;r.nodeValue!==a&&(r.nodeValue=a)})}function E(t,e,n){t.getAttribute(e)!==n&&t.setAttribute(e,n)}function it(t,e){switch(e.kind){case"text":e.segments?st(t,e.segments):e.text!==void 0&&rt(t,e.text);break;case"image":if(t.localName!=="img")break;e.src!==void 0&&$(e.src)&&(E(t,"src",e.src),t.removeAttribute("srcset")),e.alt!==void 0&&E(t,"alt",e.alt);break;case"link":if(t.localName!=="a")break;e.href!==void 0&&$(e.href)&&E(t,"href",e.href),e.linkTarget&&(e.linkTarget==="_blank"?E(t,"target","_blank"):t.removeAttribute("target")),e.rel!==void 0&&E(t,"rel",e.rel);break;case"style":e.styleId&&/^[A-Za-z0-9_-]{1,64}$/.test(e.styleId)&&E(t,"data-wd",e.styleId);break}}function ot(t,e,n){let r=t.document,s=new Map,i=new Set,a=new Set;for(let x of n)for(let m of(x.target.stableAttrs.class??"").split(/\\s+/))m&&a.add(m);let o=!1;function l(){if(o||!r.body)return 0;o=!0;let x=0;try{let m=n.filter(c=>{let u=s.get(c.id);return!(u&&u.isConnected)});if(m.length>0){let c=v(r.body,nt(p=>!a.has(p)),e),u=new Map;c.forEach((p,N)=>{let _={id:String(N),tag:p.tag,fingerprint:p.fingerprint,node:p.node},F=u.get(p.tag);F?F.push(_):u.set(p.tag,[_])});for(let p of m){let N=S(p.target,u.get(p.target.tag)??[]);N.status==="bound"&&N.element&&s.set(p.id,N.element.node)}}for(let c of n){let u=s.get(c.id);u&&u.isConnected&&(it(u,c),x+=1)}}finally{o=!1}return x}let f=0,h=()=>{t.clearTimeout(f),f=t.setTimeout(l,80)},g=t.MutationObserver,d=new g(h),b=()=>{l(),d.observe(r.body,{childList:!0,subtree:!0,characterData:!0})};return r.body?b():r.addEventListener("DOMContentLoaded",b,{once:!0}),{run:l,stop(){d.disconnect(),t.clearTimeout(f)}}}function at(t,e){let n=t.document;if(n.querySelector("script[data-wd-nonce]")||/[?&]wd_edit=/.test(t.location.search))return;let s=n.currentScript?.dataset.wdPage??"",i=e.pages[s];i&&i.length>0&&ot(t,s,i)}typeof window<"u"&&typeof __WD_LIVE__<"u"&&__WD_LIVE__&&at(window,__WD_LIVE__);})();\n';
+
+// src/live/plan.ts
+var LIVE_APPLY_PATH = "/_webdock/live-apply.js";
+function pageOf(pages, p) {
+  for (const c of pageCandidates(p)) {
+    const a = pages.get(c);
+    if (a) return a;
+  }
+  return void 0;
+}
+function planLive(pages, overrides) {
+  const items = /* @__PURE__ */ new Map();
+  const styleRules = /* @__PURE__ */ new Map();
+  const handled = /* @__PURE__ */ new Set();
+  const results = [];
+  for (const ov of overrides) {
+    const a = pageOf(pages, ov.page);
+    if (!a || !a.reliable || !needsLive(a)) continue;
+    handled.add(ov.id);
+    const item = { id: ov.id, kind: ov.kind, target: ov.target };
+    switch (ov.kind) {
+      case "text":
+        if (ov.segments) item.segments = ov.segments;
+        else item.text = ov.text;
+        break;
+      case "image":
+        if (ov.src !== void 0) item.src = ov.src;
+        if (ov.alt !== void 0) item.alt = ov.alt;
+        break;
+      case "link":
+        if (ov.href !== void 0) item.href = ov.href;
+        if (ov.linkTarget !== void 0) item.linkTarget = ov.linkTarget;
+        if (ov.rel !== void 0) item.rel = ov.rel;
+        break;
+      case "style": {
+        const sid = `wd-live-${(0, import_contracts4.hash16)(JSON.stringify(ov.target)).slice(0, 10)}`;
+        item.styleId = sid;
+        styleRules.set(sid, { ...styleRules.get(sid) ?? {}, ...ov.styles });
+        break;
+      }
+    }
+    const list = items.get(a.path) ?? [];
+    list.push(item);
+    items.set(a.path, list);
+    results.push({ id: ov.id, status: "applied", binding: "bound", pages: [a.path] });
+  }
+  if (items.size === 0) return { items, styleRules, handled, results, file: null, inject: /* @__PURE__ */ new Map() };
+  const pagesObj = {};
+  for (const [p, l] of [...items.entries()].sort(([x], [y]) => x < y ? -1 : 1)) pagesObj[p] = l;
+  const file = Buffer.from(`var __WD_LIVE__=${JSON.stringify({ pages: pagesObj })};
+${LIVE_APPLIER_CODE}`);
+  const v = sha256Hex(file).slice(0, 8);
+  const inject = /* @__PURE__ */ new Map();
+  for (const [p, l] of items) {
+    inject.set(p, {
+      head: l.some((i) => i.kind === "style") ? [`<link rel="stylesheet" href="${OVERRIDES_CSS_PATH}">`] : [],
+      body: [`<script src="${LIVE_APPLY_PATH}?v=${v}" defer data-wd-live data-wd-page="${escapeAttr(p)}"></script>`]
+    });
+  }
+  return { items, styleRules, handled, results, file, inject };
 }
 
 // src/manifest-element.ts
@@ -33354,22 +33794,11 @@ function toManifestElement(el) {
     ...w !== void 0 ? { width: w } : {},
     ...h !== void 0 ? { height: h } : {},
     ...el.component ? { component: el.component } : {},
+    ...el.segmentable ? { segments: el.textSegs.map((s) => normalizeText(s.value).slice(0, 500)) } : {},
+    ...el.editHint ? { editHint: el.editHint } : {},
+    ...el.reuse ? { reuse: el.reuse } : {},
     fingerprint: el.fingerprint
   };
-}
-
-// src/css.ts
-var import_contracts3 = __toESM(require_dist());
-var OVERRIDES_CSS_PATH = "/_webdock/overrides.css";
-function renderOverridesCss(rules) {
-  const lines = ["/* Generado por webdock-build. No editar a mano. */"];
-  for (const id of [...rules.keys()].sort()) {
-    const decls = rules.get(id);
-    const body = Object.keys(decls).sort().filter((p) => (0, import_contracts3.validateCssDeclaration)(p, decls[p]).ok).map((p) => `${p.toLowerCase()}:${(0, import_contracts3.normalizeCssValue)(decls[p])} !important`).join(";");
-    if (body) lines.push(`[data-wd="${id}"]{${body}}`);
-  }
-  return `${lines.join("\n")}
-`;
 }
 
 // src/htmledit.ts
@@ -33418,6 +33847,17 @@ function setTextEdit(a, el, text, label) {
   if (r.text.includes("<")) return "unsupported";
   return { start: r.start, end: r.end, text: escapeText(text), label };
 }
+function setSegmentEdits(a, segs, values, label) {
+  const out = [];
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    const raw = a.src.slice(s.start, s.end);
+    if (raw.includes("<")) return null;
+    const m = /^(\s*)[\s\S]*?(\s*)$/.exec(raw);
+    out.push({ start: a.map.toByte(s.start), end: a.map.toByte(s.end), text: `${m?.[1] ?? ""}${escapeText(values[i].trim())}${m?.[2] ?? ""}`, label });
+  }
+  return out;
+}
 function headInsertion(a) {
   const loc = a.headLoc;
   if (!loc) return null;
@@ -33455,7 +33895,7 @@ function renderBlock(point, lines) {
 }
 
 // src/match.ts
-var import_contracts4 = __toESM(require_dist());
+var import_contracts5 = __toESM(require_dist());
 
 // src/seo.ts
 function effectiveSeo(file, pagePath) {
@@ -33475,23 +33915,23 @@ function robotsContent(f) {
 function isNoindex(f) {
   return (robotsContent(f) ?? "").toLowerCase().split(",").some((t) => t.trim() === "noindex");
 }
-function findMeta(a, attr, key) {
-  return a.headEls.filter((e) => e.tag === "meta" && (e.attrs[attr] ?? "").toLowerCase() === key.toLowerCase());
+function findMeta(a, attr2, key) {
+  return a.headEls.filter((e) => e.tag === "meta" && (e.attrs[attr2] ?? "").toLowerCase() === key.toLowerCase());
 }
 function planSeo(a, fields, seo) {
   const plan = { edits: [], headLines: [], conflicts: [], warnings: [] };
   const conflict = (ref, reason, detail) => plan.conflicts.push({ kind: "seo", ref, page: a.path, reason, detail });
-  const setMeta = (attr, key, value) => {
+  const setMeta = (attr2, key, value) => {
     if (value === void 0) return;
-    const existing = findMeta(a, attr, key);
+    const existing = findMeta(a, attr2, key);
     if (existing.length === 0) {
-      plan.headLines.push(`<meta ${attr}="${key}" content="${escapeAttr(value)}">`);
+      plan.headLines.push(`<meta ${attr2}="${key}" content="${escapeAttr(value)}">`);
       return;
     }
     const first = existing[0];
     const edit = setAttributeEdit(a, first, "content", value, `seo:${key}`);
     if (edit) plan.edits.push(edit);
-    else conflict(key, "unreliable-range", `no se pudo ubicar de forma confiable <meta ${attr}="${key}">`);
+    else conflict(key, "unreliable-range", `no se pudo ubicar de forma confiable <meta ${attr2}="${key}">`);
     if (existing.length > 1) plan.warnings.push({ code: "SEO_EXISTING_DUPLICATE", path: a.path, message: `${existing.length} etiquetas existentes; se actualiz\xF3 solo la primera (${key})` });
   };
   if (fields.title !== void 0) {
@@ -33583,8 +34023,8 @@ function snippetTag(s) {
   const href = `${s.publicPath}?v=${s.sha256.slice(0, 8)}`;
   if (s.ext === "css") return `<link rel="stylesheet" href="${escapeAttr(href)}" data-wd-snippet="${s.def.id}">`;
   const loading = s.def.loading ?? (s.def.position === "head" ? "defer" : "sync");
-  const attr = loading === "sync" ? "" : ` ${loading}`;
-  return `<script src="${escapeAttr(href)}"${attr} data-wd-snippet="${s.def.id}"></script>`;
+  const attr2 = loading === "sync" ? "" : ` ${loading}`;
+  return `<script src="${escapeAttr(href)}"${attr2} data-wd-snippet="${s.def.id}"></script>`;
 }
 
 // src/apply.ts
@@ -33596,10 +34036,10 @@ function resolvePage(pages, p) {
   }
   return void 0;
 }
-function elementByPath(root, path4) {
+function elementByPath(root, path7) {
   let el = root;
-  if (path4 === "") return el;
-  for (const part of path4.split(".")) {
+  if (path7 === "") return el;
+  for (const part of path7.split(".")) {
     const next = el.children[Number(part)];
     if (!next) return null;
     el = next;
@@ -33684,7 +34124,7 @@ function resolveOverrides(input, conflicts, results) {
       res.binding = "orphaned";
       continue;
     }
-    const bind = (0, import_contracts4.bindFingerprint)(ov.target, a.elements);
+    const bind = (0, import_contracts5.bindFingerprint)(ov.target, a.elements);
     res.binding = bind.status;
     res.score = bind.score;
     if (bind.status !== "bound" || !bind.element) {
@@ -33703,6 +34143,18 @@ function resolveOverrides(input, conflicts, results) {
 }
 function applyToElement(a, el, ov, edits, rules) {
   if (el.classification === "dynamic") return { reason: "dynamic", detail: el.reason ?? "contenido din\xE1mico" };
+  if (ov.kind === "text" && ov.segments) {
+    if (el.classification !== "static" || !el.segmentable) {
+      return { reason: "unsupported", detail: `<${el.tag}> no admite edici\xF3n de texto por segmentos` };
+    }
+    if (el.textSegs.length !== ov.segments.length) {
+      return { reason: "orphaned", detail: `el elemento tiene ${el.textSegs.length} textos propios y el ajuste ${ov.segments.length}; el contenido cambi\xF3` };
+    }
+    const segEdits = setSegmentEdits(a, el.textSegs, ov.segments, ov.id);
+    if (!segEdits) return { reason: "unreliable-range", detail: "no se pudo ubicar el texto de forma confiable (HTML irregular); edici\xF3n omitida" };
+    edits.push(...segEdits);
+    return null;
+  }
   if (!el.kinds.includes(ov.kind)) {
     if (el.classification === "interactive") {
       return { reason: "interactive-style-only", detail: `${el.reason ?? "elemento interactivo"}: solo se permiten estilos` };
@@ -33779,7 +34231,7 @@ function applyToElement(a, el, ov, edits, rules) {
   }
 }
 function sameScripts(before, after) {
-  const pick = (x) => x.scripts.filter((s) => !("data-wd-snippet" in s.attrs)).map((s) => x.src.slice(s.start, s.end));
+  const pick = (x) => x.scripts.filter((s) => !("data-wd-snippet" in s.attrs) && !("data-wd-live" in s.attrs)).map((s) => x.src.slice(s.start, s.end));
   const b = pick(before);
   const f = pick(after);
   return b.length === f.length && b.every((v, i) => v === f[i]);
@@ -33833,9 +34285,14 @@ function processPage(a, resolved, input, seo) {
       if (r.ov.kind === "style") styleEls.push(r);
     }
   }
+  const live = input.liveInject?.get(a.path);
   if (styleEls.length > 0) {
-    const has = a.headEls.some((e) => e.tag === "link" && e.attrs.href === OVERRIDES_CSS_PATH);
-    if (!has) headLines.push(`<link rel="stylesheet" href="${OVERRIDES_CSS_PATH}">`);
+    const has2 = a.headEls.some((e) => e.tag === "link" && e.attrs.href === OVERRIDES_CSS_PATH);
+    if (!has2) headLines.push(`<link rel="stylesheet" href="${OVERRIDES_CSS_PATH}">`);
+  }
+  if (live) {
+    for (const l of live.head) if (!headLines.includes(l) && !a.headEls.some((e) => e.tag === "link" && e.attrs.href === OVERRIDES_CSS_PATH)) headLines.push(l);
+    bodyLines.push(...live.body);
   }
   const seoPlan = planSeo(a, seoFields, seo);
   edits.push(...seoPlan.edits);
@@ -33940,15 +34397,574 @@ function applyAll(input) {
   return { outputs, styleRules, conflicts, warnings, results: [...results.values()] };
 }
 
+// src/refs.ts
+import path from "node:path";
+var isElement2 = (n) => "tagName" in n;
+var JS_TYPES = /* @__PURE__ */ new Set(["", "module", "text/javascript", "application/javascript", "text/ecmascript"]);
+function isExternalRef(raw) {
+  const v = raw.trim();
+  if (v === "" || v.startsWith("#")) return true;
+  if (v.startsWith("//")) return true;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return true;
+  if (v.includes("{{") || v.includes("${") || v.includes("<%")) return true;
+  if (v.startsWith("/cdn-cgi/")) return true;
+  return false;
+}
+function valueRange(src, name, loc) {
+  if (!loc) return null;
+  if (src.slice(loc.startOffset, loc.startOffset + name.length).toLowerCase() !== name) return null;
+  const slice = src.slice(loc.startOffset, loc.endOffset);
+  const m = /^[^\s=]+\s*=\s*/.exec(slice);
+  if (!m) return null;
+  const rest = slice.slice(m[0].length);
+  const q = rest[0];
+  if ((q === '"' || q === "'") && rest.length >= 2 && rest.endsWith(q)) {
+    return { start: loc.startOffset + m[0].length + 1, end: loc.endOffset - 1 };
+  }
+  return { start: loc.startOffset + m[0].length, end: loc.endOffset };
+}
+function linkKind(rel, as) {
+  const tokens = rel.toLowerCase().split(/\s+/);
+  if (tokens.includes("stylesheet")) return "stylesheet";
+  if (tokens.includes("modulepreload")) return "module";
+  if (tokens.includes("preload") || tokens.includes("prefetch")) return as === "font" ? "font" : as === "image" ? "image" : "other";
+  if (tokens.some((t) => t.includes("icon"))) return "image";
+  return "other";
+}
+function scanHtml(src) {
+  const refs = [];
+  const inline = [];
+  const doc = parse(src, { sourceCodeLocationInfo: true });
+  const add = (el, attr2, kind, split = false) => {
+    const a = el.attrs.find((x) => x.name === attr2);
+    if (!a) return;
+    const r = valueRange(src, attr2, el.sourceCodeLocation?.attrs?.[attr2]);
+    if (!r) return;
+    const raw = src.slice(r.start, r.end);
+    if (!split) {
+      refs.push({ raw, start: r.start, end: r.end, kind, tag: el.tagName, attr: attr2 });
+      return;
+    }
+    let idx = 0;
+    for (const part of raw.split(",")) {
+      const trimmed = part.trimStart();
+      const lead = part.length - trimmed.length;
+      const url = trimmed.split(/\s+/)[0] ?? "";
+      if (url) refs.push({ raw: url, start: r.start + idx + lead, end: r.start + idx + lead + url.length, kind, tag: el.tagName, attr: attr2 });
+      idx += part.length + 1;
+    }
+  };
+  const attrOf = (el, name) => el.attrs.find((a) => a.name === name)?.value ?? "";
+  const visit = (parent) => {
+    for (const node of parent.childNodes) {
+      if (!isElement2(node)) continue;
+      const tag = node.tagName;
+      switch (tag) {
+        case "a":
+        case "area":
+          add(node, "href", "other");
+          break;
+        case "link": {
+          const kind = linkKind(attrOf(node, "rel"), attrOf(node, "as").toLowerCase());
+          add(node, "href", kind);
+          add(node, "imagesrcset", "image", true);
+          break;
+        }
+        case "script": {
+          const type = attrOf(node, "type").toLowerCase();
+          if (node.attrs.some((a) => a.name === "src")) {
+            add(node, "src", type === "module" ? "module" : "script");
+          } else if (JS_TYPES.has(type)) {
+            const st = node.sourceCodeLocation?.startTag;
+            const et = node.sourceCodeLocation?.endTag;
+            if (st && et && et.startOffset >= st.endOffset) inline.push({ start: st.endOffset, end: et.startOffset, type: "js" });
+          }
+          break;
+        }
+        case "style": {
+          const st = node.sourceCodeLocation?.startTag;
+          const et = node.sourceCodeLocation?.endTag;
+          if (st && et && et.startOffset >= st.endOffset) inline.push({ start: st.endOffset, end: et.startOffset, type: "css" });
+          break;
+        }
+        case "img":
+          add(node, "src", "image");
+          add(node, "srcset", "image", true);
+          add(node, "data-src", "image");
+          add(node, "data-srcset", "image", true);
+          break;
+        case "source":
+          add(node, "src", "media");
+          add(node, "srcset", "image", true);
+          break;
+        case "video":
+          add(node, "src", "media");
+          add(node, "poster", "image");
+          break;
+        case "audio":
+        case "track":
+          add(node, "src", "media");
+          break;
+        case "input":
+          if (attrOf(node, "type").toLowerCase() === "image") add(node, "src", "image");
+          break;
+        case "iframe":
+        case "embed":
+          add(node, "src", "other");
+          break;
+        case "object":
+          add(node, "data", "other");
+          break;
+        case "form":
+          add(node, "action", "other");
+          break;
+        case "meta": {
+          const key = `${attrOf(node, "property")} ${attrOf(node, "name")}`.toLowerCase();
+          if (/image|thumbnail|tileimage/.test(key)) add(node, "content", "image");
+          break;
+        }
+        default:
+          break;
+      }
+      const content = node.content;
+      if (content) visit(content);
+      visit(node);
+    }
+  };
+  visit(doc);
+  return { refs, inline };
+}
+function makeResolver(fileRels) {
+  return (ref, pageRel) => {
+    let p = ref.split(/[?#]/)[0] ?? "";
+    try {
+      p = decodeURIComponent(p);
+    } catch {
+    }
+    let rel;
+    if (p.startsWith("/")) rel = p.slice(1);
+    else if (pageRel !== void 0) rel = path.posix.join(path.posix.dirname(pageRel), p);
+    else return false;
+    rel = path.posix.normalize(rel);
+    if (rel === "." || rel === "") return fileRels.has("index.html");
+    if (rel.startsWith("..")) return false;
+    if (rel.endsWith("/")) return fileRels.has(`${rel}index.html`);
+    return fileRels.has(rel) || fileRels.has(`${rel}.html`) || fileRels.has(`${rel}/index.html`);
+  };
+}
+function dirsOf(fileRels) {
+  const dirs = /* @__PURE__ */ new Set();
+  for (const rel of fileRels) {
+    let i = rel.indexOf("/");
+    while (i !== -1) {
+      dirs.add(rel.slice(0, i));
+      i = rel.indexOf("/", i + 1);
+    }
+  }
+  return dirs;
+}
+
+// src/check.ts
+var MAX_REPORTED_MISSING = 300;
+function checkIntegrity(input) {
+  if (input.mode === "off") return { mode: "off", checked: 0, missing: [], criticalMissing: 0, truncated: false };
+  const resolves = makeResolver(input.fileRels);
+  const missing = [];
+  const seen = /* @__PURE__ */ new Set();
+  let checked = 0;
+  let criticalMissing = 0;
+  let truncated = false;
+  for (const [rel, text] of [...input.pages.entries()].sort(([a], [b]) => a < b ? -1 : 1)) {
+    const page = `/${rel}`;
+    for (const r of scanHtml(text).refs) {
+      const raw = r.raw.trim();
+      if (isExternalRef(raw)) continue;
+      checked += 1;
+      if (resolves(raw, rel)) continue;
+      const key = `${page}\0${raw}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const critical = r.kind === "stylesheet" || r.kind === "script" || r.kind === "module";
+      if (critical) criticalMissing += 1;
+      if (missing.length >= MAX_REPORTED_MISSING) {
+        truncated = true;
+        continue;
+      }
+      missing.push({ page, ref: raw.slice(0, 300), kind: r.kind, critical });
+    }
+  }
+  return { mode: input.mode, checked, missing, criticalMissing, truncated };
+}
+
+// src/quality.ts
+var MAX_FINDINGS = 200;
+var WEIGHTS = { accessibility: 0.25, seo: 0.25, mobile: 0.2, links: 0.15, speed: 0.15 };
+var BASE = { error: 12, warning: 4 };
+var CAP = { error: 50, warning: 20 };
+var isEl = (n) => "tagName" in n;
+var attr = (e, name) => e.attrs.find((a) => a.name === name)?.value;
+var has = (e, name) => e.attrs.some((a) => a.name === name);
+function* walk(n) {
+  if (isEl(n)) yield n;
+  const kids = "childNodes" in n ? n.childNodes : [];
+  for (const k of kids) yield* walk(k);
+  const content = n.content;
+  if (content) yield* walk(content);
+}
+function textOf(n) {
+  if (!isEl(n) && "value" in n && typeof n.value === "string") return n.value;
+  const kids = "childNodes" in n ? n.childNodes : [];
+  return kids.map(textOf).join("");
+}
+function hasName(e) {
+  if (attr(e, "aria-label")?.trim() || attr(e, "aria-labelledby")?.trim() || attr(e, "title")?.trim()) return true;
+  if (textOf(e).trim()) return true;
+  for (const c of walk(e)) {
+    if (c === e) continue;
+    if (c.tagName === "img" && attr(c, "alt")?.trim()) return true;
+    if (c.tagName === "svg" && (attr(c, "aria-label") || [...walk(c)].some((x) => x.tagName === "title"))) return true;
+  }
+  return false;
+}
+function resolveHref(pagePath, href) {
+  const clean = href.split("#")[0].split("?")[0];
+  if (clean === "") return pagePath;
+  if (clean.startsWith("/")) return clean;
+  const dir = pagePath.slice(0, pagePath.lastIndexOf("/") + 1);
+  const out = [];
+  for (const p of `${dir}${clean}`.split("/")) {
+    if (p === "..") out.pop();
+    else if (p !== "." && p !== "") out.push(p);
+  }
+  return `/${out.join("/")}${clean.endsWith("/") ? "/" : ""}`;
+}
+function analyzeQuality(input, opts = {}) {
+  const findings = [];
+  const add = (category, rule, severity, page, message) => findings.push({ rule, category, severity, page: page.slice(0, 400), message: message.slice(0, 300) });
+  for (const page of input.pages) {
+    const doc = parse(page.html);
+    const els = [...walk(doc)];
+    const by = (tag) => els.filter((e) => e.tagName === tag);
+    const html = by("html")[0];
+    const head = by("head")[0];
+    const p = page.path;
+    const viewport = by("meta").find((m) => attr(m, "name")?.toLowerCase() === "viewport");
+    if (!viewport) add("mobile", "viewport-missing", "error", p, 'Falta <meta name="viewport">: en m\xF3vil la p\xE1gina se ver\xE1 reducida.');
+    else {
+      const c = (attr(viewport, "content") ?? "").toLowerCase();
+      if (/user-scalable\s*=\s*(no|0)/.test(c) || /maximum-scale\s*=\s*1(\.0)?(\s|,|$)/.test(c))
+        add("mobile", "viewport-zoom-blocked", "warning", p, "El viewport impide ampliar la p\xE1gina.");
+      if (!/width\s*=\s*device-width/.test(c)) add("mobile", "viewport-width", "warning", p, "El viewport no usa width=device-width.");
+    }
+    if (!html || !attr(html, "lang")?.trim()) add("accessibility", "html-lang", "error", p, "La etiqueta <html> no declara lang.");
+    for (const img of by("img")) {
+      if (!has(img, "alt") && attr(img, "role") !== "presentation")
+        add("accessibility", "img-alt", "error", p, `Imagen sin texto alternativo (${(attr(img, "src") ?? "").slice(0, 80)}).`);
+    }
+    for (const a of by("a"))
+      if (has(a, "href") && !hasName(a)) add("accessibility", "link-name", "error", p, `Enlace sin texto (${(attr(a, "href") ?? "").slice(0, 80)}).`);
+    for (const b of by("button")) if (!hasName(b)) add("accessibility", "button-name", "error", p, "Bot\xF3n sin nombre accesible.");
+    const labelFor = new Set(by("label").map((l) => attr(l, "for")).filter(Boolean));
+    const insideLabel = /* @__PURE__ */ new Set();
+    for (const l of by("label")) for (const c of walk(l)) insideLabel.add(c);
+    for (const f of [...by("input"), ...by("select"), ...by("textarea")]) {
+      const type = (attr(f, "type") ?? "text").toLowerCase();
+      if (["hidden", "submit", "button", "reset", "image"].includes(type)) continue;
+      const named = attr(f, "aria-label")?.trim() || attr(f, "aria-labelledby")?.trim() || attr(f, "title")?.trim();
+      const id = attr(f, "id");
+      if (!named && !(id && labelFor.has(id)) && !insideLabel.has(f))
+        add("accessibility", "label", "warning", p, `Campo de formulario sin etiqueta (${attr(f, "name") ?? type}).`);
+    }
+    const headings = els.filter((e) => /^h[1-6]$/.test(e.tagName)).map((e) => Number(e.tagName[1]));
+    const h1 = headings.filter((n) => n === 1).length;
+    if (h1 === 0) add("accessibility", "h1-missing", "warning", p, "La p\xE1gina no tiene <h1>.");
+    if (h1 > 1) add("accessibility", "h1-multiple", "warning", p, `La p\xE1gina tiene ${h1} <h1>.`);
+    for (let i = 1; i < headings.length; i += 1) {
+      if (headings[i] - headings[i - 1] > 1) {
+        add("accessibility", "heading-order", "warning", p, `Salto de encabezados de h${headings[i - 1]} a h${headings[i]}.`);
+        break;
+      }
+    }
+    const seenIds = /* @__PURE__ */ new Set();
+    const dups = /* @__PURE__ */ new Set();
+    for (const e of els) {
+      const id = attr(e, "id");
+      if (!id) continue;
+      if (seenIds.has(id)) dups.add(id);
+      seenIds.add(id);
+    }
+    if (dups.size) add("accessibility", "duplicate-id", "warning", p, `Ids duplicados: ${[...dups].slice(0, 3).join(", ")}.`);
+    if (els.some((e) => Number(attr(e, "tabindex")) > 0)) add("accessibility", "tabindex-positive", "warning", p, "Hay elementos con tabindex mayor que 0.");
+    for (const f of by("iframe")) if (!attr(f, "title")?.trim()) add("accessibility", "frame-title", "warning", p, "iframe sin title.");
+    const titleEl = by("title")[0];
+    const title = titleEl ? textOf(titleEl).trim() : "";
+    if (!title) add("seo", "title-missing", "error", p, "La p\xE1gina no tiene <title>.");
+    else if (title.length > 70) add("seo", "title-long", "warning", p, `El t\xEDtulo tiene ${title.length} caracteres (recomendado \u2264 70).`);
+    const descEl = by("meta").find((m) => attr(m, "name")?.toLowerCase() === "description");
+    const dtext = (descEl ? attr(descEl, "content") ?? "" : "").trim();
+    if (!dtext) add("seo", "description-missing", "warning", p, "Falta la meta description.");
+    else if (dtext.length > 170) add("seo", "description-long", "warning", p, `La descripci\xF3n tiene ${dtext.length} caracteres (recomendado \u2264 160).`);
+    if (!by("link").some((l) => attr(l, "rel")?.toLowerCase().split(/\s+/).includes("canonical")))
+      add("seo", "canonical-missing", "warning", p, 'Falta <link rel="canonical">.');
+    if (!by("meta").some((m) => attr(m, "property")?.startsWith("og:")))
+      add("seo", "og-missing", "warning", p, "Faltan metadatos Open Graph (vista previa al compartir).");
+    if (!by("script").some((s) => attr(s, "type")?.toLowerCase() === "application/ld+json"))
+      add("seo", "structured-data", "warning", p, "No hay datos estructurados (JSON-LD).");
+    const seen = /* @__PURE__ */ new Set();
+    for (const a of by("a")) {
+      const href = attr(a, "href");
+      if (!href || isExternalRef(href)) continue;
+      const target = resolveHref(p, href);
+      if (seen.has(target)) continue;
+      seen.add(target);
+      const ok = pageCandidates(target).some((c) => input.files.has(c.slice(1)));
+      if (!ok) add("links", "broken-link", "error", p, `Enlace roto: ${href.slice(0, 120)}`);
+    }
+    const bytes = Buffer.byteLength(page.html);
+    if (bytes > 500 * 1024) add("speed", "html-heavy", "warning", p, `El HTML pesa ${(bytes / 1024).toFixed(0)} KB.`);
+    let weight = bytes;
+    const counted = /* @__PURE__ */ new Set();
+    for (const e of els) {
+      const ref = e.tagName === "img" || e.tagName === "script" ? attr(e, "src") : e.tagName === "link" ? attr(e, "href") : void 0;
+      if (!ref || isExternalRef(ref)) continue;
+      const r = resolveHref(p, ref).slice(1);
+      const size = input.files.get(r);
+      if (size === void 0 || counted.has(r)) continue;
+      counted.add(r);
+      weight += size;
+      if (e.tagName === "img" && size > 500 * 1024)
+        add("speed", "image-heavy", "warning", p, `Imagen de ${(size / 1024).toFixed(0)} KB (${r}); conviene optimizarla.`);
+    }
+    if (weight > 3 * 1024 * 1024) add("speed", "page-heavy", "warning", p, `La p\xE1gina carga ${(weight / 1048576).toFixed(1)} MB entre HTML, estilos, scripts e im\xE1genes.`);
+    if (by("img").some((img) => !has(img, "width") || !has(img, "height")))
+      add("speed", "img-dimensions", "warning", p, "Hay im\xE1genes sin width/height (provocan saltos de dise\xF1o).");
+    const blocking = (head ? [...walk(head)] : []).filter(
+      (s) => s.tagName === "script" && has(s, "src") && !has(s, "defer") && !has(s, "async") && attr(s, "type") !== "module"
+    );
+    if (blocking.length) add("speed", "render-blocking-script", "warning", p, `${blocking.length} script(s) en <head> sin defer/async bloquean el renderizado.`);
+  }
+  const categories = {};
+  let score = 0;
+  for (const cat of Object.keys(WEIGHTS)) {
+    const mine = findings.filter((f) => f.category === cat);
+    const perRule = /* @__PURE__ */ new Map();
+    for (const f of mine) {
+      const k = `${f.rule}|${f.severity}`;
+      const cur = perRule.get(k) ?? { sev: f.severity, sum: 0 };
+      cur.sum += BASE[f.severity];
+      perRule.set(k, cur);
+    }
+    let penalty = 0;
+    for (const { sev, sum } of perRule.values()) penalty += Math.min(sum, CAP[sev]);
+    const s = input.pages.length === 0 ? 100 : Math.max(0, 100 - penalty);
+    categories[cat] = {
+      score: s,
+      errors: mine.filter((f) => f.severity === "error").length,
+      warnings: mine.filter((f) => f.severity === "warning").length
+    };
+    score += s * WEIGHTS[cat];
+  }
+  const ordered = [...findings].sort((a, b) => a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1);
+  return {
+    version: 1,
+    score: Math.round(score),
+    categories,
+    pages: input.pages.length,
+    findings: ordered.slice(0, MAX_FINDINGS),
+    truncated: ordered.length > MAX_FINDINGS,
+    llmsTxt: Boolean(opts.llmsTxt)
+  };
+}
+function renderLlmsTxt(siteName, pages) {
+  const items = [];
+  for (const pg of pages) {
+    const els = [...walk(parse(pg.html))];
+    const t = els.find((e) => e.tagName === "title");
+    const title = (t ? textOf(t).trim() : "") || pg.route;
+    const d = els.find((e) => e.tagName === "meta" && attr(e, "name")?.toLowerCase() === "description");
+    const desc = (d ? attr(d, "content") ?? "" : "").trim().replace(/\s+/g, " ");
+    items.push(`- [${title.replace(/[[\]]/g, "")}](${pg.route})${desc ? `: ${desc.slice(0, 200)}` : ""}`);
+  }
+  return [`# ${siteName}`, "", "## P\xE1ginas", "", ...items.sort(), ""].join("\n");
+}
+
+// src/rebase.ts
+var CODE_EXT = /\.(?:m?js|cjs|json|webmanifest)$/i;
+var CSS_EXT = /\.css$/i;
+var HTML_EXT = /\.html?$/i;
+var esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function normalizePrefix(p) {
+  const t = p.trim().replace(/^\/+|\/+$/g, "");
+  return t ? `/${t}` : "";
+}
+var decodeUtf8 = (buf) => {
+  const text = buf.toString("utf8");
+  return Buffer.from(text, "utf8").equals(buf) ? text : null;
+};
+function rebaseOutput(input) {
+  const warnings = [];
+  const changed = /* @__PURE__ */ new Map();
+  const none = (source2, extra = {}) => ({
+    report: { prefix: null, source: source2, rewritten: 0, unresolved: 0, files: 0, ...extra },
+    changed,
+    warnings
+  });
+  if (!input.enabled) return none("off");
+  const fileRels = new Set(input.files.map((f) => f.rel));
+  const dirs = dirsOf(fileRels);
+  const resolves = makeResolver(fileRels);
+  const html = /* @__PURE__ */ new Map();
+  for (const f of input.files) {
+    if (!HTML_EXT.test(f.rel)) continue;
+    const text = decodeUtf8(input.read(f));
+    if (text === null) continue;
+    html.set(f.rel, { text, scan: scanHtml(text) });
+  }
+  let prefix = "";
+  let source = "none";
+  if (input.configPrefix) {
+    prefix = normalizePrefix(input.configPrefix);
+    source = "config";
+  } else {
+    const votes = /* @__PURE__ */ new Map();
+    for (const { scan } of html.values()) {
+      for (const r of scan.refs) {
+        const raw = r.raw.trim();
+        if (isExternalRef(raw) || !raw.startsWith("/")) continue;
+        if (resolves(raw)) continue;
+        const m = /^\/([^/?#]+)([\s\S]*)$/.exec(raw);
+        if (!m) continue;
+        const first = m[1];
+        if (dirs.has(first) || fileRels.has(first)) continue;
+        const rest = m[2];
+        const trivial = rest === "" || rest === "/" || /^[?#]/.test(rest);
+        if (trivial && (rest !== "/" || first.includes("."))) continue;
+        const remainder = rest === "" ? "/" : rest.startsWith("/") ? rest : `/${rest}`;
+        if (!resolves(remainder)) continue;
+        const v = votes.get(`/${first}`) ?? { strong: 0, weak: 0 };
+        if (trivial) v.weak += 1;
+        else v.strong += 1;
+        votes.set(`/${first}`, v);
+      }
+    }
+    const ranked = [...votes.entries()].filter(([, v]) => v.strong >= 1 && v.strong + v.weak >= 2).map(([p, v]) => [p, v.strong + v.weak]).sort((a, b) => b[1] - a[1]);
+    if (ranked.length === 0) return none("none");
+    if (ranked.length > 1 && ranked[0][1] < ranked[1][1] * 2) {
+      warnings.push({
+        code: "REBASE_AMBIGUOUS",
+        message: `hay varios prefijos posibles (${ranked.slice(0, 3).map(([p]) => p).join(", ")}); no se reescribi\xF3 nada. Fije build.basePath en .webdock/config.json`
+      });
+      return none("none");
+    }
+    prefix = ranked[0][0];
+    source = "auto";
+  }
+  if (!prefix) return none("none");
+  let rewritten = 0;
+  let unresolved = 0;
+  const strip = (raw) => {
+    const m = /^([^?#]*)([\s\S]*)$/.exec(raw);
+    const p = m[1];
+    if (p !== prefix && !p.startsWith(`${prefix}/`)) return null;
+    const remainder = p.slice(prefix.length) || "/";
+    if (!resolves(remainder)) {
+      unresolved += 1;
+      return null;
+    }
+    return remainder + m[2];
+  };
+  const tail = `(?:[/?#][^"')\\s]*)?`;
+  const urlRe = new RegExp(`url\\(\\s*(["']?)(${esc(prefix)}${tail})\\1\\s*\\)`, "g");
+  const importRe = new RegExp(`@import\\s+(["'])(${esc(prefix)}(?:[/?#][^"']*)?)\\1`, "g");
+  const jsRe = new RegExp(`(["'\`])(${esc(prefix)}(?:[/?#][^"'\`\\\\\\n\\r]*)?)\\1`, "g");
+  const rewriteCss = (text) => text.replace(urlRe, (all, q, u) => {
+    const s = strip(u);
+    if (s === null) return all;
+    rewritten += 1;
+    return `url(${q}${s}${q})`;
+  }).replace(importRe, (all, q, u) => {
+    const s = strip(u);
+    if (s === null) return all;
+    rewritten += 1;
+    return `@import ${q}${s}${q}`;
+  });
+  const rewriteJs = (text) => text.replace(jsRe, (all, q, u) => {
+    if (u.includes("${")) return all;
+    const s = strip(u);
+    if (s === null) return all;
+    rewritten += 1;
+    return `${q}${s}${q}`;
+  });
+  const store = (rel, text, original) => {
+    const next = Buffer.from(text, "utf8");
+    if (!next.equals(original)) changed.set(rel, next);
+  };
+  for (const f of input.files) {
+    const entry = html.get(f.rel);
+    if (!entry) continue;
+    const { text, scan } = entry;
+    const edits = [];
+    for (const r of scan.refs) {
+      const raw = r.raw.trim();
+      if (isExternalRef(raw) || !raw.startsWith("/")) continue;
+      const s = strip(raw);
+      if (s !== null) {
+        rewritten += 1;
+        edits.push({ start: r.start, end: r.end, text: s });
+      }
+    }
+    for (const b of scan.inline) {
+      const body = text.slice(b.start, b.end);
+      if (!body.includes(prefix)) continue;
+      const next = b.type === "css" ? rewriteCss(body) : rewriteJs(body);
+      if (next !== body) edits.push({ start: b.start, end: b.end, text: next });
+    }
+    if (edits.length === 0) continue;
+    edits.sort((a, b) => b.start - a.start);
+    let out = text;
+    let limit = text.length + 1;
+    for (const e of edits) {
+      if (e.end > limit) continue;
+      out = out.slice(0, e.start) + e.text + out.slice(e.end);
+      limit = e.start;
+    }
+    store(f.rel, out, input.read(f));
+  }
+  for (const f of input.files) {
+    const isCss = CSS_EXT.test(f.rel);
+    const isCode = CODE_EXT.test(f.rel);
+    if (!isCss && !isCode) continue;
+    if (f.size > input.maxBytes) continue;
+    const buf = input.read(f);
+    const text = decodeUtf8(buf);
+    if (text === null || !text.includes(prefix)) continue;
+    store(f.rel, isCss ? rewriteCss(text) : rewriteJs(text), buf);
+  }
+  if (unresolved > 0) {
+    warnings.push({
+      code: "REBASE_UNRESOLVED",
+      message: `${unresolved} referencia(s) empiezan por ${prefix} pero su destino no existe en la salida; se dejaron sin cambios`
+    });
+  }
+  if (changed.size > 0) {
+    warnings.push({
+      code: "REBASE_APPLIED",
+      message: `se quit\xF3 el prefijo ${prefix} de ${rewritten} referencia(s) en ${changed.size} archivo(s) (${source === "config" ? "configurado" : "detectado"}); el repositorio no se modific\xF3`
+    });
+  }
+  return { report: { prefix, source, rewritten, unresolved, files: changed.size }, changed, warnings };
+}
+
 // src/output.ts
 import { lstatSync, readdirSync } from "node:fs";
-import path from "node:path";
+import path2 from "node:path";
 var DEFAULT_EXCLUDES = [
   ".git/",
   ".github/",
   ".webdock/",
   "node_modules/",
   "webdock-artifact/",
+  "webdock-build-report.json",
   ".env",
   ".env.*",
   "*.map",
@@ -33980,7 +34996,7 @@ function walkOutput(opts) {
     const entries = readdirSync(dirAbs, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
     for (const e of entries) {
       opts.checkTime();
-      const abs = path.join(dirAbs, e.name);
+      const abs = path2.join(dirAbs, e.name);
       const rel = dirRel ? `${dirRel}/${e.name}` : e.name;
       if (opts.skipAbs.includes(abs)) continue;
       if (e.isSymbolicLink()) {
@@ -34035,20 +35051,20 @@ function readJson(file, schema, required, missingCode, fallback) {
   try {
     data = JSON.parse(readFileSync(file, "utf8"));
   } catch (error) {
-    throw new PipelineError("E_CONFIG_INVALID", `${path2.basename(file)} no es JSON v\xE1lido: ${error instanceof Error ? error.message : String(error)}`);
+    throw new PipelineError("E_CONFIG_INVALID", `${path3.basename(file)} no es JSON v\xE1lido: ${error instanceof Error ? error.message : String(error)}`);
   }
   const parsed = schema.safeParse(data);
   if (!parsed.success) {
-    throw new PipelineError("E_CONFIG_INVALID", `${path2.basename(file)} no es v\xE1lido: ${formatZodIssues(parsed.error)}`);
+    throw new PipelineError("E_CONFIG_INVALID", `${path3.basename(file)} no es v\xE1lido: ${formatZodIssues(parsed.error)}`);
   }
   return parsed.data;
 }
 function loadConfig(configPath) {
-  return readJson(configPath, import_contracts5.PipelineConfigSchema, true, "E_CONFIG_MISSING", void 0);
+  return readJson(configPath, import_contracts6.PipelineConfigSchema, true, "E_CONFIG_MISSING", void 0);
 }
 function insideOrEqual(parent, child) {
-  const rel = path2.relative(parent, child);
-  return rel === "" || !rel.startsWith("..") && !path2.isAbsolute(rel);
+  const rel = path3.relative(parent, child);
+  return rel === "" || !rel.startsWith("..") && !path3.isAbsolute(rel);
 }
 function loadOverrides(file, conflicts) {
   if (!existsSync(file)) return [];
@@ -34065,7 +35081,7 @@ function loadOverrides(file, conflicts) {
   const out = [];
   const ids = /* @__PURE__ */ new Set();
   (root.overrides ?? []).forEach((raw, i) => {
-    const parsed = import_contracts5.OverrideSchema.safeParse(raw);
+    const parsed = import_contracts6.OverrideSchema.safeParse(raw);
     const ref = typeof raw === "object" && raw !== null && typeof raw.id === "string" ? raw.id : `#${i}`;
     if (!parsed.success) {
       conflicts.push({ kind: "override", ref, reason: "invalid-value", detail: formatZodIssues(parsed.error) });
@@ -34081,8 +35097,8 @@ function loadOverrides(file, conflicts) {
   return out;
 }
 function loadSnippets(webdockDir, conflicts) {
-  const indexPath = path2.join(webdockDir, "snippets", "index.json");
-  const index = readJson(indexPath, import_contracts5.SnippetsIndexSchema, false, "E_CONFIG_INVALID", { version: 1, snippets: [] });
+  const indexPath = path3.join(webdockDir, "snippets", "index.json");
+  const index = readJson(indexPath, import_contracts6.SnippetsIndexSchema, false, "E_CONFIG_INVALID", { version: 1, snippets: [] });
   const out = [];
   const ids = /* @__PURE__ */ new Set();
   for (const def of index.snippets) {
@@ -34093,7 +35109,7 @@ function loadSnippets(webdockDir, conflicts) {
     }
     ids.add(def.id);
     if (!def.enabled) continue;
-    const file = path2.join(webdockDir, "snippets", def.file);
+    const file = path3.join(webdockDir, "snippets", def.file);
     if (!existsSync(file) || !statSync(file).isFile()) {
       bad(`no existe el archivo ${def.file}`);
       continue;
@@ -34124,7 +35140,7 @@ function envNamesFromFiles(root) {
   for (const f of entries) {
     if (f !== ".env" && !f.startsWith(".env.")) continue;
     try {
-      for (const line of readFileSync(path2.join(root, f), "utf8").split(/\r?\n/)) {
+      for (const line of readFileSync(path3.join(root, f), "utf8").split(/\r?\n/)) {
         const m = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(line);
         if (m) names.add(m[1]);
       }
@@ -34137,9 +35153,9 @@ function runPipeline(opts) {
   const started = Date.now();
   const env = opts.env ?? process.env;
   const tool = opts.tool ?? { version: TOOL_VERSION, sha256: null };
-  const root = path2.resolve(opts.root);
-  const webdockDir = path2.join(root, ".webdock");
-  const config = loadConfig(opts.configPath ?? path2.join(webdockDir, "config.json"));
+  const root = path3.resolve(opts.root);
+  const webdockDir = path3.join(root, ".webdock");
+  const config = loadConfig(opts.configPath ?? path3.join(webdockDir, "config.json"));
   const limits = config.limits;
   const deadline = started + limits.maxTimeMs;
   const checkTime = () => {
@@ -34147,60 +35163,86 @@ function runPipeline(opts) {
   };
   const conflicts = [];
   const warnings = [];
-  const inputDir = path2.resolve(root, config.output.dir);
+  const outputDirName = opts.outputDir ?? config.output.dir;
+  const inputDir = path3.resolve(root, outputDirName);
   if (!insideOrEqual(root, inputDir)) throw new PipelineError("E_PATH_ESCAPE", "output.dir sale del repositorio");
   if (!existsSync(inputDir) || !statSync(inputDir).isDirectory()) {
-    throw new PipelineError("E_OUTPUT_MISSING", `no existe la salida compilada ${config.output.dir}; \xBFfall\xF3 el build del cliente?`);
+    throw new PipelineError("E_OUTPUT_MISSING", `no existe la salida compilada ${outputDirName}; \xBFfall\xF3 el build del cliente?`);
   }
   if (!insideOrEqual(realpathSync(root), realpathSync(inputDir))) {
     throw new PipelineError("E_PATH_ESCAPE", "output.dir apunta fuera del repositorio mediante enlaces simb\xF3licos");
   }
-  const outDir = path2.resolve(opts.outDir ?? path2.join(root, "webdock-artifact"));
-  const siteDir = path2.join(outDir, "site");
+  const outDir = path3.resolve(opts.outDir ?? path3.join(root, "webdock-artifact"));
+  const siteDir = path3.join(outDir, "site");
   if (outDir === inputDir || insideOrEqual(outDir, inputDir) || insideOrEqual(outDir, root)) {
     throw new PipelineError("E_PATH_ESCAPE", "el directorio del artefacto no puede contener (ni ser) la entrada o el repositorio");
   }
   const skipAbs = insideOrEqual(inputDir, outDir) ? [outDir] : [];
-  if (!opts.dryRun && existsSync(outDir) && readdirSync2(outDir).length > 0 && !existsSync(path2.join(outDir, "provenance.json"))) {
+  if (!opts.dryRun && existsSync(outDir) && readdirSync2(outDir).length > 0 && !existsSync(path3.join(outDir, "provenance.json"))) {
     throw new PipelineError("E_OUT_NOT_EMPTY", `${outDir} existe, no est\xE1 vac\xEDo y no es un artefacto previo de webdock-build`);
   }
-  const overrides = loadOverrides(path2.join(webdockDir, "overrides.json"), conflicts);
-  const seoFile = readJson(path2.join(webdockDir, "seo.json"), import_contracts5.SeoFileSchema, false, "E_CONFIG_INVALID", { version: 1 });
+  const overrides = loadOverrides(path3.join(webdockDir, "overrides.json"), conflicts);
+  const seoFile = readJson(path3.join(webdockDir, "seo.json"), import_contracts6.SeoFileSchema, false, "E_CONFIG_INVALID", { version: 1 });
   const snippets = loadSnippets(webdockDir, conflicts);
-  const walk = walkOutput({ inputDir, extraExcludes: config.output.exclude, skipAbs, limits, checkTime });
-  if (walk.files.some((f) => f.rel === "_webdock" || f.rel.startsWith("_webdock/"))) {
+  const walk2 = walkOutput({ inputDir, extraExcludes: config.output.exclude, skipAbs, limits, checkTime });
+  if (walk2.files.some((f) => f.rel === "_webdock" || f.rel.startsWith("_webdock/"))) {
     throw new PipelineError("E_RESERVED_PATH", 'la salida del cliente contiene "_webdock/", ruta reservada por WebDock AI');
   }
-  const fileSet = new Map(walk.files.map((f) => [f.rel, f]));
+  const fileSet = new Map(walk2.files.map((f) => [f.rel, f]));
+  const rebase = rebaseOutput({
+    files: walk2.files,
+    read: (f) => readFileSync(f.abs),
+    enabled: config.build.rebase,
+    configPrefix: config.build.basePath,
+    maxBytes: limits.maxHtmlBytes
+  });
+  warnings.push(...rebase.warnings);
+  const readEntry = (f) => rebase.changed.get(f.rel) ?? readFileSync(f.abs);
   const readLocalScript = (pagePath, src) => {
     if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(src) || /^[a-z][a-z0-9+.-]*:/i.test(src)) return null;
     const clean = src.split(/[?#]/)[0];
-    const rel = clean.startsWith("/") ? path2.posix.normalize(clean.slice(1)) : path2.posix.normalize(path2.posix.join(path2.posix.dirname(pagePath.slice(1)), clean));
+    const rel = clean.startsWith("/") ? path3.posix.normalize(clean.slice(1)) : path3.posix.normalize(path3.posix.join(path3.posix.dirname(pagePath.slice(1)), clean));
     if (rel.startsWith("..")) return null;
     const entry = fileSet.get(rel);
     if (!entry || entry.size > 1024 * 1024) return null;
     try {
-      return readFileSync(entry.abs, "utf8");
+      return readEntry(entry).toString("utf8");
     } catch {
       return null;
     }
   };
   const pages = /* @__PURE__ */ new Map();
-  for (const f of walk.files) {
+  for (const f of walk2.files) {
     if (!f.isHtml) continue;
     checkTime();
-    const a = analyzePage(pagePathOf(f.rel), readFileSync(f.abs), { readLocalScript });
+    const a = analyzePage(pagePathOf(f.rel), readEntry(f), { readLocalScript });
     pages.set(a.path, a);
     if (!a.reliable) {
       warnings.push({ code: "PAGE_UNRELIABLE", path: a.path, message: `${a.unreliableReason}; no se aplicar\xE1n ediciones en esta p\xE1gina` });
     }
   }
+  annotateReuse(pages);
+  for (const a of pages.values()) {
+    if (needsLive(a)) {
+      warnings.push({ code: "CSR_EMPTY_PAGE", path: a.path, message: `La p\xE1gina se pinta en el navegador (${a.stack ?? "SPA"}): no tiene contenido est\xE1tico, as\xED que el editor detecta los elementos en el navegador y los ajustes se aplican en vivo (live-apply)` });
+    }
+  }
   checkTime();
-  const applied = applyAll({ pages, overrides, seo: seoFile, snippets });
+  const live = planLive(pages, overrides);
+  const applied = applyAll({
+    pages,
+    overrides: overrides.filter((o) => !live.handled.has(o.id)),
+    seo: seoFile,
+    snippets,
+    liveInject: live.inject
+  });
+  for (const [id, decl] of live.styleRules) applied.styleRules.set(id, decl);
+  applied.results.push(...live.results);
   conflicts.push(...applied.conflicts);
   warnings.push(...applied.warnings);
   const generated = /* @__PURE__ */ new Map();
   if (applied.styleRules.size > 0) generated.set(OVERRIDES_CSS_PATH.slice(1), Buffer.from(renderOverridesCss(applied.styleRules)));
+  if (live.file) generated.set(LIVE_APPLY_PATH.slice(1), live.file);
   const usedSnippets = /* @__PURE__ */ new Set();
   for (const a of pages.values()) {
     for (const s of snippets) {
@@ -34230,9 +35272,61 @@ function runPipeline(opts) {
     }
   }
   const envNames = [.../* @__PURE__ */ new Set([...config.build.env, ...envNamesFromFiles(root)])];
-  for (const w of (0, import_contracts5.findSecretLikePublicEnvNames)(envNames)) {
+  for (const w of (0, import_contracts6.findSecretLikePublicEnvNames)(envNames)) {
     warnings.push({ code: "PUBLIC_ENV_SECRET_LIKE", path: w.name, message: w.message });
   }
+  let buildSummary;
+  const reportFile = opts.buildReportPath ?? path3.join(root, "webdock-build-report.json");
+  if (existsSync(reportFile)) {
+    try {
+      const rep = import_contracts6.BuildReportSchema.safeParse(JSON.parse(readFileSync(reportFile, "utf8")));
+      if (rep.success) buildSummary = (0, import_contracts6.summarizeBuildReport)(rep.data);
+      else warnings.push({ code: "BUILD_REPORT_INVALID", message: "webdock-build-report.json no es v\xE1lido; se ignora" });
+    } catch {
+      warnings.push({ code: "BUILD_REPORT_INVALID", message: "webdock-build-report.json no es JSON v\xE1lido; se ignora" });
+    }
+  }
+  if (buildSummary && buildSummary.attempts.some((a) => !a.ok)) {
+    const failed = buildSummary.attempts.filter((a) => !a.ok).map((a) => a.id).join(", ");
+    warnings.push({ code: "BUILD_RETRIED", message: `el build necesit\xF3 estrategias alternativas (fallaron: ${failed})` });
+  }
+  const finalPages = /* @__PURE__ */ new Map();
+  for (const f of walk2.files) {
+    if (!f.isHtml) continue;
+    finalPages.set(f.rel, (applied.outputs.get(pagePathOf(f.rel)) ?? readEntry(f)).toString("utf8"));
+  }
+  const integrity = checkIntegrity({
+    pages: finalPages,
+    fileRels: /* @__PURE__ */ new Set([...fileSet.keys(), ...generated.keys()]),
+    mode: config.build.assetCheck
+  });
+  if (integrity.mode !== "off" && integrity.missing.length > 0) {
+    const critical = integrity.missing.filter((m) => m.critical);
+    const sample = (critical.length > 0 ? critical : integrity.missing).slice(0, 5).map((m) => `${m.ref} (en ${m.page})`).join("; ");
+    warnings.push({
+      code: critical.length > 0 ? "ASSETS_MISSING_CRITICAL" : "ASSETS_MISSING",
+      message: `${integrity.criticalMissing} recurso(s) cr\xEDtico(s) y ${integrity.missing.length - critical.length} otro(s) referenciado(s) no existen en la salida. Ejemplos: ${sample}`
+    });
+  }
+  const wantLlms = config.quality?.llmsTxt === true;
+  if (wantLlms && !fileSet.has("llms.txt") && finalPages.size > 0) {
+    generated.set(
+      "llms.txt",
+      Buffer.from(
+        renderLlmsTxt(
+          config.project?.name ?? "Sitio",
+          [...finalPages.entries()].map(([rel, html]) => ({ route: routeOf(pagePathOf(rel), seoFile.site.cleanUrls), html }))
+        )
+      )
+    );
+  }
+  const qualityFiles = /* @__PURE__ */ new Map();
+  for (const f of walk2.files) qualityFiles.set(f.rel, f.size);
+  for (const [rel, data] of generated) qualityFiles.set(rel, data.length);
+  const quality = analyzeQuality(
+    { pages: [...finalPages.entries()].map(([rel, html]) => ({ path: pagePathOf(rel), html })), files: qualityFiles },
+    { llmsTxt: generated.has("llms.txt") }
+  );
   if (!opts.dryRun) {
     if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
     mkdirSync(siteDir, { recursive: true });
@@ -34246,15 +35340,15 @@ function runPipeline(opts) {
     }
     fileHashes.push({ path: rel, sha256: sha256Hex(data), size: data.length });
     if (!opts.dryRun) {
-      const dest = path2.join(siteDir, rel);
-      mkdirSync(path2.dirname(dest), { recursive: true });
+      const dest = path3.join(siteDir, rel);
+      mkdirSync(path3.dirname(dest), { recursive: true });
       writeFileSync(dest, data);
     }
   };
-  for (const f of walk.files) {
+  for (const f of walk2.files) {
     checkTime();
     const edited = f.isHtml ? applied.outputs.get(pagePathOf(f.rel)) : void 0;
-    emit(f.rel, edited ?? readFileSync(f.abs));
+    emit(f.rel, edited ?? readEntry(f));
   }
   for (const [rel, data] of [...generated.entries()].sort(([x], [y]) => x < y ? -1 : 1)) {
     emit(rel, data);
@@ -34269,7 +35363,7 @@ function runPipeline(opts) {
     }
   }
   const now = (opts.now ?? (() => /* @__PURE__ */ new Date()))().toISOString();
-  const manifest = import_contracts5.SiteManifestSchema.parse({
+  const manifest = import_contracts6.SiteManifestSchema.parse({
     version: 1,
     tool: { name: TOOL_NAME, version: tool.version, sha256: tool.sha256 },
     generatedAt: now,
@@ -34285,6 +35379,7 @@ function runPipeline(opts) {
         parseErrors: a.parseErrors.length,
         elementCount: a.elements.length,
         truncated,
+        ...needsLive(a) ? { live: true } : {},
         elements: relevant.slice(0, limits.maxManifestElementsPerPage).map(toManifestElement)
       };
     }),
@@ -34297,8 +35392,12 @@ function runPipeline(opts) {
     })),
     overrides: applied.results,
     conflicts,
-    excluded: walk.excluded,
+    excluded: walk2.excluded,
     warnings,
+    rebase: rebase.report,
+    integrity,
+    ...buildSummary ? { build: buildSummary } : {},
+    quality,
     stats: {
       files: fileHashes.length,
       totalBytes: totalOut,
@@ -34312,7 +35411,7 @@ function runPipeline(opts) {
   const manifestBytes = Buffer.from(`${JSON.stringify(manifest, null, 2)}
 `);
   const onActions = env.GITHUB_ACTIONS === "true";
-  const provenance = import_contracts5.ProvenanceSchema.parse({
+  const provenance = import_contracts6.ProvenanceSchema.parse({
     version: 1,
     source: onActions ? "github-actions" : "local",
     repo: env.GITHUB_REPOSITORY || "local/unknown",
@@ -34327,17 +35426,280 @@ function runPipeline(opts) {
     files: fileHashes
   });
   if (!opts.dryRun) {
-    writeFileSync(path2.join(outDir, "site-manifest.json"), manifestBytes);
-    writeFileSync(path2.join(outDir, "provenance.json"), `${JSON.stringify(provenance, null, 2)}
+    writeFileSync(path3.join(outDir, "site-manifest.json"), manifestBytes);
+    writeFileSync(path3.join(outDir, "provenance.json"), `${JSON.stringify(provenance, null, 2)}
 `);
   }
+  if (integrity.mode === "error" && integrity.criticalMissing > 0) {
+    const list = integrity.missing.filter((m) => m.critical).slice(0, 10).map((m) => `  - ${m.ref} (referenciado en ${m.page})`).join("\n");
+    throw new PipelineError(
+      "E_ASSETS_MISSING",
+      `faltan ${integrity.criticalMissing} recurso(s) cr\xEDtico(s) (estilos o scripts) en la salida; el sitio se ver\xEDa roto:
+${list}
+Si usa un prefijo de ruta (p. ej. el de GitHub Pages), f\xEDjelo en .webdock/config.json (build.basePath). Para publicar igualmente use build.assetCheck: "warn".`
+    );
+  }
   return { manifest, provenance, outDir, siteDir, written: !opts.dryRun, editedPages: [...applied.outputs.keys()].sort() };
+}
+
+// src/runner.ts
+var import_contracts7 = __toESM(require_dist());
+import { spawnSync } from "node:child_process";
+import { appendFileSync, closeSync, existsSync as existsSync3, fstatSync, mkdtempSync, openSync, readFileSync as readFileSync3, readSync, readdirSync as readdirSync3, rmSync as rmSync2, statSync as statSync2, writeFileSync as writeFileSync3 } from "node:fs";
+import { tmpdir } from "node:os";
+import path5 from "node:path";
+
+// src/overlays.ts
+import { existsSync as existsSync2, readFileSync as readFileSync2, renameSync, writeFileSync as writeFileSync2 } from "node:fs";
+import path4 from "node:path";
+var REQ = "require";
+var NEXT_CONFIGS = ["next.config.js", "next.config.mjs", "next.config.cjs"];
+var WRAPPER_BODY = `  const cfg = { ...(base ?? {}) };
+  return {
+    ...cfg,
+    output: 'export',
+    images: { ...(cfg.images ?? {}), unoptimized: true },
+    basePath: '',
+    assetPrefix: '',
+  };`;
+function isEsm(file, dir) {
+  if (file.endsWith(".mjs")) return true;
+  if (file.endsWith(".cjs")) return false;
+  try {
+    const pkg = JSON.parse(readFileSync2(path4.join(dir, "package.json"), "utf8"));
+    return pkg.type === "module";
+  } catch {
+    return false;
+  }
+}
+function nextStaticExport(dir) {
+  const id = "next-static-export";
+  if (existsSync2(path4.join(dir, "next.config.ts")) || existsSync2(path4.join(dir, "next.config.mts"))) {
+    return {
+      id,
+      applied: false,
+      detail: "next.config.ts no admite el overlay; a\xF1ada `output: 'export'` (propuesta por Pull Request)"
+    };
+  }
+  const file = NEXT_CONFIGS.find((f) => existsSync2(path4.join(dir, f)));
+  if (!file) {
+    writeFileSync2(
+      path4.join(dir, "next.config.mjs"),
+      `// Generado por WebDock AI (ef\xEDmero, solo en el runner).
+export default { output: 'export', images: { unoptimized: true }, basePath: '', assetPrefix: '' };
+`
+    );
+    return { id, applied: true, detail: "sin next.config: se cre\xF3 uno temporal con output: export" };
+  }
+  const current = readFileSync2(path4.join(dir, file), "utf8");
+  if (/output\s*:\s*['"`]export['"`]/.test(current)) {
+    return { id, applied: false, detail: `${file} ya declara output: export` };
+  }
+  const ext = path4.extname(file);
+  const original = `next.config.webdock-original${ext}`;
+  if (existsSync2(path4.join(dir, original))) {
+    return { id, applied: false, detail: `ya existe ${original}; no se sobrescribe` };
+  }
+  renameSync(path4.join(dir, file), path4.join(dir, original));
+  const header = `// Generado por WebDock AI (ef\xEDmero, solo en el runner). Configuraci\xF3n original: ./${original}
+`;
+  const wrapper = isEsm(file, dir) ? `${header}import original from './${original}';
+export default async (phase, args) => {
+  const base = typeof original === 'function' ? await original(phase, args) : original;
+${WRAPPER_BODY}
+};
+` : `${header}const loaded = ${REQ}('./${original}');
+const original = loaded && loaded.default ? loaded.default : loaded;
+module.exports = async (phase, args) => {
+  const base = typeof original === 'function' ? await original(phase, args) : original;
+${WRAPPER_BODY}
+};
+`;
+  writeFileSync2(path4.join(dir, file), wrapper);
+  return { id, applied: true, detail: `${file} envuelto; original conservado como ${original}` };
+}
+function applyOverlay(id, dir) {
+  switch (id) {
+    case "next-static-export":
+      return nextStaticExport(dir);
+    default:
+      return { id, applied: false, detail: "overlay desconocido" };
+  }
+}
+
+// src/runner.ts
+var TAIL_BYTES = 64 * 1024;
+function readTail(file) {
+  try {
+    const fd = openSync(file, "r");
+    try {
+      const size = fstatSync(fd).size;
+      const len = Math.min(size, TAIL_BYTES);
+      const buf = Buffer.alloc(len);
+      readSync(fd, buf, 0, len, size - len);
+      return buf.toString("utf8");
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    return "";
+  }
+}
+var defaultExec = (command, { cwd, env, timeoutMs }) => {
+  const dir = mkdtempSync(path5.join(tmpdir(), "wd-run-"));
+  const log = path5.join(dir, "out.log");
+  try {
+    const r = spawnSync("bash", ["-o", "pipefail", "-c", 'bash -c "$WD_CMD" 2>&1 | tee "$WD_LOG"; exit "${PIPESTATUS[0]}"'], {
+      cwd,
+      env: { ...env, WD_CMD: command, WD_LOG: log },
+      stdio: ["ignore", "inherit", "inherit"],
+      timeout: timeoutMs,
+      killSignal: "SIGKILL"
+    });
+    const timedOut = r.error?.code === "ETIMEDOUT";
+    return { exitCode: r.status, timedOut, output: readTail(log) };
+  } finally {
+    rmSync2(dir, { recursive: true, force: true });
+  }
+};
+var REPORT_FILE = "webdock-build-report.json";
+function insideOrEqual2(parent, child) {
+  const rel = path5.relative(parent, child);
+  return rel === "" || !rel.startsWith("..") && !path5.isAbsolute(rel);
+}
+function legacyPlan(root, configPath) {
+  const config = loadConfig(configPath);
+  const hasPkg = existsSync3(path5.join(root, "package.json"));
+  const installCommand = config.build.installCommand ?? (existsSync3(path5.join(root, "package-lock.json")) ? "npm ci" : hasPkg ? "npm install --no-audit --no-fund" : void 0);
+  return import_contracts7.BuildPlanSchema.parse({
+    version: 1,
+    framework: null,
+    install: installCommand ? [{ id: "legacy-install", description: "Instalaci\xF3n (configuraci\xF3n anterior)", command: installCommand }] : [],
+    build: config.build.command ? [{ id: "legacy-build", description: "Build (configuraci\xF3n anterior)", command: config.build.command }] : [],
+    outputCandidates: [config.output.dir]
+  });
+}
+function loadPlan(root, planPath, configPath) {
+  if (!existsSync3(planPath)) return { plan: legacyPlan(root, configPath), source: "legacy" };
+  let data;
+  try {
+    data = JSON.parse(readFileSync3(planPath, "utf8"));
+  } catch (e) {
+    throw new PipelineError("E_PLAN_INVALID", `plan.json no es JSON v\xE1lido: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  const parsed = import_contracts7.BuildPlanSchema.safeParse(data);
+  if (!parsed.success) {
+    const detail = parsed.error.issues.slice(0, 5).map((i) => `${i.path.map(String).join(".") || "(ra\xEDz)"}: ${i.message}`).join("; ");
+    throw new PipelineError("E_PLAN_INVALID", `plan.json no es v\xE1lido: ${detail}`);
+  }
+  return { plan: parsed.data, source: "plan" };
+}
+var tailLines = (output) => output.split("\n").slice(-40).join("\n").slice(-6e3);
+function resolveOutput(root, candidates) {
+  for (const c of candidates) {
+    const abs = path5.resolve(root, c);
+    if (!insideOrEqual2(root, abs)) continue;
+    try {
+      if (statSync2(abs).isDirectory() && readdirSync3(abs).length > 0) return c.replace(/\/+$/, "") || ".";
+    } catch {
+    }
+  }
+  return null;
+}
+function runBuild(opts) {
+  const now = opts.now ?? Date.now;
+  const started = now();
+  const log = opts.log ?? ((l) => process.stdout.write(`${l}
+`));
+  const exec = opts.exec ?? defaultExec;
+  const root = path5.resolve(opts.root);
+  const planPath = opts.planPath ?? path5.join(root, ".webdock", "plan.json");
+  const configPath = opts.configPath ?? path5.join(root, ".webdock", "config.json");
+  const reportPath = opts.reportPath ?? path5.join(root, REPORT_FILE);
+  const baseEnv = opts.env ?? process.env;
+  const { plan, source } = loadPlan(root, planPath, configPath);
+  const cwd = path5.resolve(root, plan.workDir);
+  if (!insideOrEqual2(root, cwd)) throw new PipelineError("E_PATH_ESCAPE", "workDir sale del repositorio");
+  if (!existsSync3(cwd)) throw new PipelineError("E_PLAN_INVALID", `el directorio de trabajo ${plan.workDir} no existe`);
+  const attempts = [];
+  const overlays = [];
+  let outputDir = null;
+  const writeReport = () => {
+    const report = import_contracts7.BuildReportSchema.parse({
+      version: 1,
+      framework: plan.framework,
+      durationMs: now() - started,
+      attempts,
+      overlays,
+      outputDir,
+      outputCandidates: plan.outputCandidates,
+      source
+    });
+    writeFileSync3(reportPath, `${JSON.stringify(report, null, 2)}
+`);
+    return report;
+  };
+  const ladder = (phase, strategies) => {
+    if (strategies.length === 0) return true;
+    for (const s of strategies) {
+      log(`::group::${phase === "install" ? "Instalar" : "Construir"}: ${s.description} [${s.id}]`);
+      const t0 = now();
+      const r = exec(s.command, {
+        cwd,
+        env: { ...baseEnv, ...plan.env, ...s.env },
+        timeoutMs: plan.limits.stepTimeoutMs
+      });
+      const ok = r.exitCode === 0 && !r.timedOut;
+      log("::endgroup::");
+      attempts.push({
+        phase,
+        id: s.id,
+        ok,
+        exitCode: r.exitCode,
+        timedOut: r.timedOut,
+        durationMs: now() - t0,
+        tail: ok ? "" : tailLines(r.output)
+      });
+      if (ok) {
+        log(`\u2714 ${s.id}`);
+        return true;
+      }
+      log(`\u2716 ${s.id} ${r.timedOut ? "(tiempo agotado)" : `(c\xF3digo ${String(r.exitCode)})`}${s !== strategies[strategies.length - 1] ? "; se prueba la siguiente estrategia" : ""}`);
+    }
+    return false;
+  };
+  try {
+    for (const o of plan.overlays) {
+      const res = applyOverlay(o.id, cwd);
+      overlays.push(res);
+      log(`${res.applied ? "\u21BB" : "\xB7"} overlay ${res.id}: ${res.detail}`);
+    }
+    if (!ladder("install", plan.install)) {
+      throw new PipelineError("E_BUILD_INSTALL", `fall\xF3 la instalaci\xF3n de dependencias tras ${plan.install.length} intento(s): ${plan.install.map((s) => s.id).join(", ")}`);
+    }
+    if (!ladder("build", plan.build)) {
+      throw new PipelineError("E_BUILD_FAILED", `fall\xF3 el build tras ${plan.build.length} intento(s): ${plan.build.map((s) => s.id).join(", ")}`);
+    }
+    outputDir = resolveOutput(root, plan.outputCandidates);
+    if (!outputDir) {
+      throw new PipelineError("E_OUTPUT_MISSING", `ninguna carpeta de salida candidata existe o tiene archivos tras el build: ${plan.outputCandidates.join(", ")}`);
+    }
+    log(`Carpeta de salida: ${outputDir}`);
+    const ghOut = baseEnv.GITHUB_OUTPUT;
+    if (ghOut) appendFileSync(ghOut, `output_dir=${outputDir}
+`);
+    return writeReport();
+  } catch (e) {
+    writeReport();
+    throw e;
+  }
 }
 
 // src/cli.ts
 var HELP = `${TOOL_NAME} ${TOOL_VERSION}
 
 Uso: ${TOOL_NAME} [opciones]
+     ${TOOL_NAME} run [--root <dir>] [--plan <archivo>] [--report <archivo>] [--json]
 
 Procesa la salida compilada del sitio del cliente (nunca modifica el repositorio)
 y genera el artefacto: site/, site-manifest.json y provenance.json.
@@ -34346,6 +35708,7 @@ Opciones:
   --root <dir>          Ra\xEDz del repositorio (por defecto, el directorio actual)
   --config <archivo>    Ruta de config.json (por defecto .webdock/config.json)
   --out <dir>           Directorio del artefacto (por defecto <root>/webdock-artifact)
+  --output-dir <dir>    Carpeta de salida compilada (sustituye a output.dir de config.json)
   --dry-run             Calcula todo y no escribe archivos
   --json                Imprime el resultado como JSON
   --fail-on-conflicts   Termina con c\xF3digo 40 si hay conflictos sin aplicar
@@ -34353,6 +35716,10 @@ Opciones:
   --tool-lock <archivo> Con --verify-tool, verifica tambi\xE9n contra tool-lock.json
   --version             Imprime la versi\xF3n
   --help                Muestra esta ayuda
+
+Subcomando run: ejecuta el plan de build (.webdock/plan.json): prepara overlays ef\xEDmeros, prueba las
+estrategias de instalaci\xF3n y de build en orden, resuelve la carpeta de salida y escribe
+webdock-build-report.json. Sin plan, usa build.installCommand y build.command de config.json.
 
 C\xF3digos de salida: ver docs/workflow-cliente.md.
 `;
@@ -34375,6 +35742,9 @@ function parseArgs(argv) {
         break;
       case "--out":
         a.out = value();
+        break;
+      case "--output-dir":
+        a.outputDir = value();
         break;
       case "--tool-lock":
         a.toolLock = value();
@@ -34407,13 +35777,13 @@ function parseArgs(argv) {
 function selfHash(selfPath) {
   if (!selfPath || !selfPath.endsWith(".mjs")) return null;
   try {
-    return sha256Hex(readFileSync2(selfPath));
+    return sha256Hex(readFileSync4(selfPath));
   } catch {
     return null;
   }
 }
 function verifyTool(args, io, root, actual) {
-  const config = loadConfig(args.config ? path3.resolve(io.cwd, args.config) : path3.join(root, ".webdock", "config.json"));
+  const config = loadConfig(args.config ? path6.resolve(io.cwd, args.config) : path6.join(root, ".webdock", "config.json"));
   const messages = [];
   if (!actual) {
     throw new PipelineError("E_TOOL_HASH_MISMATCH", "no se puede calcular el hash: la herramienta no se ejecuta desde el bundle .mjs");
@@ -34424,7 +35794,7 @@ function verifyTool(args, io, root, actual) {
   }
   messages.push(`config.json: ${actual}`);
   if (args.toolLock) {
-    const lock = JSON.parse(readFileSync2(path3.resolve(io.cwd, args.toolLock), "utf8"));
+    const lock = JSON.parse(readFileSync4(path6.resolve(io.cwd, args.toolLock), "utf8"));
     if (lock.sha256 !== actual) {
       throw new PipelineError("E_TOOL_HASH_MISMATCH", `el hash de la herramienta no coincide con tool-lock.json (${String(lock.sha256)})`);
     }
@@ -34433,6 +35803,7 @@ function verifyTool(args, io, root, actual) {
   return messages;
 }
 function runCli(argv, io) {
+  if (argv[0] === "run") return runRunCli(argv.slice(1), io);
   let args;
   try {
     args = parseArgs(argv);
@@ -34440,7 +35811,7 @@ function runCli(argv, io) {
     io.stderr(`${error.message}
 
 ${HELP}`);
-    return import_contracts6.PIPELINE_ERROR_CODES.E_USAGE;
+    return import_contracts8.PIPELINE_ERROR_CODES.E_USAGE;
   }
   if (args.help) {
     io.stdout(HELP);
@@ -34451,7 +35822,7 @@ ${HELP}`);
 `);
     return 0;
   }
-  const root = path3.resolve(io.cwd, args.root ?? ".");
+  const root = path6.resolve(io.cwd, args.root ?? ".");
   const sha = selfHash(io.selfPath);
   try {
     if (args.verifyTool) {
@@ -34464,8 +35835,9 @@ ${messages.join("\n")}
     }
     const result = runPipeline({
       root,
-      ...args.config ? { configPath: path3.resolve(io.cwd, args.config) } : {},
-      ...args.out ? { outDir: path3.resolve(io.cwd, args.out) } : {},
+      ...args.config ? { configPath: path6.resolve(io.cwd, args.config) } : {},
+      ...args.out ? { outDir: path6.resolve(io.cwd, args.out) } : {},
+      ...args.outputDir ? { outputDir: args.outputDir } : {},
       dryRun: args.dryRun,
       env: io.env,
       tool: { version: TOOL_VERSION, sha256: sha }
@@ -34486,7 +35858,7 @@ ${messages.join("\n")}
       io.stdout(`${lines.join("\n")}
 `);
     }
-    if (args.failOnConflicts && m.conflicts.length > 0) return import_contracts6.PIPELINE_ERROR_CODES.E_CONFLICTS;
+    if (args.failOnConflicts && m.conflicts.length > 0) return import_contracts8.PIPELINE_ERROR_CODES.E_CONFLICTS;
     return 0;
   } catch (error) {
     if (error instanceof PipelineError) {
@@ -34497,7 +35869,59 @@ ${messages.join("\n")}
     }
     io.stderr(`Error E_INTERNAL: ${error instanceof Error ? error.stack ?? error.message : String(error)}
 `);
-    return import_contracts6.PIPELINE_ERROR_CODES.E_INTERNAL;
+    return import_contracts8.PIPELINE_ERROR_CODES.E_INTERNAL;
+  }
+}
+function runRunCli(argv, io) {
+  const o = { json: false, help: false };
+  try {
+    for (let i = 0; i < argv.length; i += 1) {
+      const t = argv[i];
+      const value = () => {
+        const v = argv[i + 1];
+        if (v === void 0 || v.startsWith("--")) throw new PipelineError("E_USAGE", `${t} requiere un valor`);
+        i += 1;
+        return v;
+      };
+      if (t === "--root") o.root = value();
+      else if (t === "--plan") o.plan = value();
+      else if (t === "--report") o.report = value();
+      else if (t === "--json") o.json = true;
+      else if (t === "--help" || t === "-h") o.help = true;
+      else throw new PipelineError("E_USAGE", `opci\xF3n desconocida: ${t}`);
+    }
+  } catch (error) {
+    io.stderr(`${error.message}
+
+${HELP}`);
+    return import_contracts8.PIPELINE_ERROR_CODES.E_USAGE;
+  }
+  if (o.help) {
+    io.stdout(HELP);
+    return 0;
+  }
+  try {
+    const report = runBuild({
+      root: path6.resolve(io.cwd, o.root ?? "."),
+      ...o.plan ? { planPath: path6.resolve(io.cwd, o.plan) } : {},
+      ...o.report ? { reportPath: path6.resolve(io.cwd, o.report) } : {},
+      env: io.env,
+      log: (line) => io.stdout(`${line}
+`)
+    });
+    if (o.json) io.stdout(`${JSON.stringify({ ok: true, outputDir: report.outputDir, attempts: report.attempts.length })}
+`);
+    return 0;
+  } catch (error) {
+    if (error instanceof PipelineError) {
+      io.stderr(o.json ? `${JSON.stringify({ ok: false, code: error.code, message: error.message })}
+` : `Error ${error.code}: ${error.message}
+`);
+      return error.exitCode;
+    }
+    io.stderr(`Error E_INTERNAL: ${error instanceof Error ? error.stack ?? error.message : String(error)}
+`);
+    return import_contracts8.PIPELINE_ERROR_CODES.E_INTERNAL;
   }
 }
 

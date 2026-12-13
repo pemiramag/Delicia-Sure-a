@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "managedBy": "webdock-ai",
+  "framework": null,
+  "workDir": "Astro",
+  "toolchains": {
+    "node": {
+      "packageManager": "npm",
+      "corepack": false
+    }
+  },
+  "install": [
+    {
+      "id": "npm-install",
+      "description": "Instalación (sin lockfile)",
+      "command": "npm install --no-audit --no-fund",
+      "env": {}
+    },
+    {
+      "id": "npm-legacy-peer-deps",
+      "description": "Instalación tolerando conflictos de dependencias de pares",
+      "command": "npm install --legacy-peer-deps --no-audit --no-fund",
+      "env": {}
+    }
+  ],
+  "build": [
+    {
+      "id": "build",
+      "description": "Build del proyecto",
+      "command": "npm run build",
+      "env": {}
+    },
+    {
+      "id": "build-mas-memoria",
+      "description": "Build con más memoria para Node",
+      "command": "npm run build",
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=4096"
+      }
+    }
+  ],
+  "outputCandidates": [
+    "Astro/dist"
+  ],
+  "env": {
+    "DO_NOT_TRACK": "1",
+    "NEXT_TELEMETRY_DISABLED": "1",
+    "ASTRO_TELEMETRY_DISABLED": "1"
+  },
+  "overlays": [],
+  "limits": {
+    "stepTimeoutMs": 900000
+  }
+}

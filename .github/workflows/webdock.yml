@@ -1,10 +1,14 @@
 # managed-by: webdock-ai
-# template-version: 1
+# template-version: 2
 #
 # Workflow de WebDock AI. Corre en runners hospedados por GitHub, con permisos
 # de solo lectura, y nunca hace commit ni push. No usa ningún secret de
-# WebDock AI. Las acciones están fijadas por SHA de commit (la etiqueta va
-# como comentario). Para actualizarlas: docs/workflow-cliente.md.
+# WebDock AI. Las acciones son oficiales de GitHub y están fijadas por SHA de
+# commit (la etiqueta va como comentario). Para actualizarlas: docs/workflow-cliente.md.
+#
+# La herramienta (webdock-build) corre siempre con su propio Node 24, aparte del
+# Node del proyecto. El plan de build (.webdock/plan.json) indica qué toolchains
+# preparar y qué estrategias probar; sin plan se usa .webdock/config.json.
 name: WebDock AI build
 
 on:
@@ -24,12 +28,17 @@ jobs:
   build:
     name: Build y procesamiento
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # Temas y plantillas suelen ser submódulos (Hugo, Jekyll). Si alguno no se
+      # puede obtener (p. ej. es privado) el build sigue y falla de forma explicable.
+      - name: Submódulos de Git
+        run: git submodule update --init --recursive || echo "::warning::No se pudieron obtener los submódulos de Git"
 
       # Antes de ejecutar cualquier cosa: el hash de la herramienta debe
       # coincidir con el registrado en .webdock/config.json.
@@ -44,50 +53,107 @@ jobs:
           fi
           echo "$EXPECTED  $TOOL" | sha256sum -c -
 
-      - name: Resolver versión de Node
-        id: nodever
-        run: |
-          set -euo pipefail
-          VERSION="$(jq -r '.node // empty' .webdock/config.json)"
-          FILE=""
-          if [ -z "$VERSION" ]; then
-            if [ -f .nvmrc ]; then FILE=".nvmrc"; else VERSION="lts/*"; fi
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "file=$FILE" >> "$GITHUB_OUTPUT"
-
-      - name: Configurar Node
+      # Node propio de la herramienta (exige 24), independiente del del proyecto.
+      - name: Node de la herramienta
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: ${{ steps.nodever.outputs.version }}
-          node-version-file: ${{ steps.nodever.outputs.file }}
+          node-version: "24"
 
-      - name: Instalar dependencias del cliente
+      - name: Guardar el Node de la herramienta
+        run: echo "TOOL_NODE=$(command -v node)" >> "$GITHUB_ENV"
+
+      - name: Leer el plan de build
+        id: plan
         run: |
           set -euo pipefail
-          CMD="$(jq -r '.build.installCommand // empty' .webdock/config.json)"
-          if [ -n "$CMD" ]; then
-            bash -c "$CMD"
-          elif [ -f package-lock.json ]; then
-            npm ci
-          elif [ -f package.json ]; then
-            npm install --no-audit --no-fund
+          PLAN=.webdock/plan.json
+          out() { echo "$1=$2" >> "$GITHUB_OUTPUT"; }
+          if [ -f "$PLAN" ]; then
+            jq -e . "$PLAN" > /dev/null || { echo "::error::plan.json no es JSON válido"; exit 1; }
+            if jq -e '.toolchains.node' "$PLAN" > /dev/null; then
+              out node true
+              V="$(jq -r '.toolchains.node.version // empty' "$PLAN")"
+              F="$(jq -r '.toolchains.node.versionFile // empty' "$PLAN")"
+              if [ -z "$V" ] && [ -z "$F" ]; then V="lts/*"; fi
+              out node_version "$V"
+              out node_file "$F"
+              out corepack "$(jq -r '.toolchains.node.corepack // false' "$PLAN")"
+            else
+              out node false
+              out corepack false
+            fi
+            if jq -e '.toolchains.python' "$PLAN" > /dev/null; then
+              out python true
+              out python_version "$(jq -r '.toolchains.python.version // "3.x"' "$PLAN")"
+            else
+              out python false
+            fi
+            if jq -e '.toolchains.ruby' "$PLAN" > /dev/null; then
+              out ruby true
+              out ruby_version "$(jq -r '.toolchains.ruby.version // "3.3"' "$PLAN")"
+            else
+              out ruby false
+            fi
+            if jq -e '.toolchains.go' "$PLAN" > /dev/null; then
+              out go true
+              out go_version "$(jq -r '.toolchains.go.version // "stable"' "$PLAN")"
+            else
+              out go false
+            fi
           else
-            echo "Sin package.json: no hay dependencias que instalar."
+            # Sin plan (instalación anterior): Node como siempre, con la versión de config.json o .nvmrc.
+            V="$(jq -r '.node // empty' .webdock/config.json)"
+            F=""
+            if [ -z "$V" ]; then
+              if [ -f .nvmrc ]; then F=".nvmrc"; else V="lts/*"; fi
+            fi
+            out node true
+            out node_version "$V"
+            out node_file "$F"
+            out corepack false
+            out python false
+            out ruby false
+            out go false
           fi
 
-      - name: Build del cliente
-        run: |
-          set -euo pipefail
-          CMD="$(jq -r '.build.command // empty' .webdock/config.json)"
-          if [ -n "$CMD" ]; then
-            bash -c "$CMD"
-          else
-            echo "Sin comando de build: se procesa la salida existente."
-          fi
+      - name: Configurar Node del proyecto
+        if: steps.plan.outputs.node == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ steps.plan.outputs.node_version }}
+          node-version-file: ${{ steps.plan.outputs.node_file }}
+
+      - name: Activar Corepack (pnpm / Yarn)
+        if: steps.plan.outputs.corepack == 'true'
+        run: corepack enable
+
+      - name: Configurar Python
+        if: steps.plan.outputs.python == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ steps.plan.outputs.python_version }}
+
+      - name: Configurar Ruby
+        if: steps.plan.outputs.ruby == 'true'
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: ${{ steps.plan.outputs.ruby_version }}
+
+      - name: Configurar Go
+        if: steps.plan.outputs.go == 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ steps.plan.outputs.go_version }}
+
+      # Instala, construye (probando estrategias alternativas si hace falta) y resuelve la carpeta de salida.
+      - name: Construir con el plan
+        id: build
+        run: '"$TOOL_NODE" .webdock/tools/webdock-build.mjs run'
 
       - name: Procesar con webdock-build
-        run: node .webdock/tools/webdock-build.mjs --out webdock-artifact
+        env:
+          OUT_DIR: ${{ steps.build.outputs.output_dir }}
+        run: '"$TOOL_NODE" .webdock/tools/webdock-build.mjs --out webdock-artifact --output-dir "$OUT_DIR"'
 
 
       - name: Subir artefacto
